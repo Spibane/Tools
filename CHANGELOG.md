@@ -3,6 +3,7 @@
 The site has no version numbers; changes are grouped by the day they were made.
 
 ### 2026-12-10
+- Added Starfrost Shining Conchkid, the Starfrost Wishes event egg, as a one-time event
 - Aniimo data updated for Season 2 from the official wiki: 60 new forms, including Jarley, Stroop and Tressix and their families, Tempecho and Tempelody, new regional forms (Snowfield, Coastal, Coraldune, Grotto and more) and new Prismana forms
 - Added Valley Buffby and base Tempecho, which have no wiki page of their own but show in other forms' evolution trees
 - Cheekie, Wavwal, Malangel and Malevsera are out of Unknown and in Whisperwake Isles
