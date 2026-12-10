@@ -67,6 +67,7 @@ const byOrder=(a,b)=>ORDER.get(a.form)-ORDER.get(b.form);
 // Keepsake and event exclusives from categories.js, plus #10001+ forms not listed there, which count as events.
 // They can't be caught in the wild, so they're left off the regions and get their own section.
 const EXCLUSIVE=[["keepsake","Season 1 keepsakes","Season 1 keepsake",""],
+  ["keepsake2","Season 2 keepsakes","Season 2 keepsake",""],
   ["event","One-time events","One-time event","No duplicates possible."]];
 const LISTED=new Set(EXCLUSIVE.flatMap(([c])=>CATEGORIES[c]||[]));
 const autoEvent=FORMS.filter(f=>f.region==="special"&&!LISTED.has(keyOf(f))).map(keyOf);
