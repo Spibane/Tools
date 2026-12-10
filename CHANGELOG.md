@@ -2,6 +2,15 @@
 
 The site has no version numbers; changes are grouped by the day they were made.
 
+### 2026-12-10
+- Aniimo data updated for Season 2 from the official wiki: 60 new forms, including Jarley, Stroop and Tressix and their families, Tempecho and Tempelody, new regional forms (Snowfield, Coastal, Coraldune, Grotto and more) and new Prismana forms
+- Added Valley Buffby and base Tempecho, which have no wiki page of their own but show in other forms' evolution trees
+- Cheekie, Wavwal, Malangel and Malevsera are out of Unknown and in Whisperwake Isles
+- Whisperwake Isles is numbered #083–#125, as on the wiki, instead of starting again at #001
+- Season 2 keepsake exclusives get their own option in Collection Management and their own section in the Collection Checklists
+- Added Prismana Frostwingel. It, Prismana Malevsera and Prismana Tempestra are one-time events
+- The Checklists have Whisperwake's new sub-regions: Icewind Coast, Tidehaze Isle, Sunset Shoals and Frostbound Reaches
+
 ### 2026-11-20
 - Aniimo Collection Management has a Combat / Warehouse switch. The Warehouse lays forms out 5 rows of 6, keeps its own settings, and takes how many pages you have: it leaves out page breaks if that's what it takes to fit, and says how many pages you need when nothing fits
 - Warnings have a red stripe instead of a mint one, and the stripe no longer pokes out past the cut corner

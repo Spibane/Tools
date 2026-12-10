@@ -30,6 +30,16 @@ const CATEGORIES = {
     "Prismana Glameep",
   ],
 
+  // Season 2 keepsake exclusives
+  keepsake2: [
+    "Prismana Scrubbit",
+    "Prismana Jartillary",
+    "Prismana Stromp",
+    "Prismana Stashix",
+    "Frostwingel",
+    "Conchkid",
+  ],
+
   // One-time event specials (no duplicates possible)
   event: [
     "Prismana Somniwing",
@@ -44,6 +54,9 @@ const CATEGORIES = {
     "Prismana Ekrim",
     "Prismana Sparkelf",
     "Prismana Irisalis",
+    "Prismana Malevsera",
+    "Prismana Frostwingel",
+    "Prismana Tempestra",
   ],
 
   // Pick one: a player can only own one form from each group, so each group shares one tile,
