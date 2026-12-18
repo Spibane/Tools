@@ -2,6 +2,10 @@
 
 The site has no version numbers; changes are grouped by the day they were made.
 
+### 2026-12-18
+- The main page links to PackProphet, a Pokémon TCG Pocket collection tracker on its own site, under a new Other projects heading
+- An About note on the main page says the tools are made in spare time and will stay free, with a link to Ko-fi
+
 ### 2026-12-10
 - Added Starfrost Shining Conchkid, the Starfrost Wishes event egg, as a one-time event
 - Aniimo data updated for Season 2 from the official wiki: 60 new forms, including Jarley, Stroop and Tressix and their families, Tempecho and Tempelody, new regional forms (Snowfield, Coastal, Coraldune, Grotto and more) and new Prismana forms
