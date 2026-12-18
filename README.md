@@ -36,20 +36,21 @@ A static site with no build step, framework or server. Each tool is a folder wit
 
 | Category | Tool | What it does |
 |---|---|---|
-| Everyday | [Tasks and Events](https://spibane.com/tasks/) | Checklists that reset, and events that end |
-| General | [Randomizer](https://spibane.com/randomizer/) | Picks at random from your own lists |
-| General | [Drop Odds](https://spibane.com/odds/) | The chance a drop has dropped by now |
-| General | [Bingo Cards](https://spibane.com/bingo/) | Bingo cards from your own list |
-| General | [Dice Roller](https://spibane.com/dice/) | Dice like 2d6+3, and coin flips |
-| General | [Turn Tracker](https://spibane.com/turns/) | Turn order with skips, holds and notes |
-| General | [Score Pad](https://spibane.com/score/) | Scores with a turn clock or timer |
-| General | [Brackets](https://spibane.com/brackets/) | Elimination brackets and round robins |
-| General | [Character Names](https://spibane.com/names/) | Names that fit a game's races and clans (beta) |
+| Pick at random | [Randomizer](https://spibane.com/randomizer/) | Picks at random from your own lists |
+| Pick at random | [Dice Roller](https://spibane.com/dice/) | Dice like 2d6+3, and coin flips |
+| Pick at random | [Bingo Cards](https://spibane.com/bingo/) | Bingo cards from your own list |
+| Pick at random | [Character Names](https://spibane.com/names/) | Names that fit a game's races and clans (beta) |
+| Run a session | [Turn Tracker](https://spibane.com/turns/) | Turn order with skips, holds and notes |
+| Run a session | [Score Pad](https://spibane.com/score/) | Scores with a turn clock or timer |
+| Run a session | [Brackets](https://spibane.com/brackets/) | Elimination brackets and round robins |
+| Keep track | [Tasks and Events](https://spibane.com/tasks/) | Checklists that reset, and events that end |
+| Keep track | [Drop Odds](https://spibane.com/odds/) | The chance a drop has dropped by now |
 | Games | [Aniimo](https://spibane.com/games/aniimo/) | Collection boxes and checklists |
 | Games | [Dead by Daylight](https://spibane.com/games/dbd/) | Loadout randomizer |
 | Games | [Final Fantasy XIV](https://spibane.com/games/ffxiv/) | Relic checklists and roulette job picker |
 | Games | [Marvel Rivals](https://spibane.com/games/marvel-rivals/) | Hero randomizer |
 | Games | [The Outlast Trials](https://spibane.com/games/outlast-trials/) | Trial and loadout randomizers |
+| Other projects | [PackProphet](https://packprophet.spibane.com/) | Which Pokémon TCG Pocket pack to open next (its own site and repo) |
 
 ## Package Structure
 
@@ -58,7 +59,7 @@ A static site with no build step, framework or server. Each tool is a folder wit
 ├── index.html          # Hub page: tool list and site-wide backup
 ├── 404.html
 ├── shared/             # base.css, site.js, logo and link preview image
-├── tasks/              # Each general tool: index.html + style.css
+├── tasks/              # Each non-game tool: index.html + style.css
 ├── randomizer/
 ├── odds/
 ├── bingo/

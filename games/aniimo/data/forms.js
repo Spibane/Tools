@@ -10,7 +10,8 @@
 //              or unknown (not confirmed yet)
 //   element2 - optional second element, same values, for Aniimo with two elements.
 //              The species' own element comes first.
-//   form     - "Base", "Prismana", or the regional form name without "Form"
+//   form     - "Base", "Prismana", or the regional form name without "Form",
+//              or an event form like "Starfrost Shining"
 //   region   - breezy (Breezy Plains), whisperwake (Whisperwake Isles), unreleased
 //              (not yet in game), special (#10001 and up)
 //   umbral   - optional, false for forms that can never be Umbral (every Prismana form, and
@@ -23,6 +24,8 @@
 // The wiki leaves out some Aniimo on purpose, so these are kept from the earlier fan-site data:
 //   Somniwing - base form, only so categories.js can exclude it (it only exists as Prismana).
 //   Morphling - not on the wiki yet, listed as unreleased.
+// Starfrost Shining Conchkid - announced for the Starfrost Wishes event (18 December 2026 to
+//   20 January 2027), not on the wiki yet. Element assumed the same as Conchkid.
 // Some forms have no wiki page but show in another form's evolution tree (by the icon's form id):
 //   the base forms of Wavwal, Dewlop, Flameruff, Luminelle and Tempecho, and Valley Buffby.
 //   Their elements are taken from the family's same form.
@@ -353,6 +356,7 @@ const FORMS = [
   {"n": "10008", "name": "Frostwingel", "element": "ice", "form": "Base", "region": "special"},
   {"n": "10008", "name": "Frostwingel", "element": "ice", "element2": "light", "form": "Prismana", "umbral": false, "region": "special"},
   {"n": "10009", "name": "Conchkid", "element": "ice", "form": "Base", "region": "special"},
+  {"n": "10009", "name": "Conchkid", "element": "ice", "form": "Starfrost Shining", "region": "special"},
   {"n": "10010", "name": "Tempestra", "element": "water", "form": "Prismana", "umbral": false, "region": "special"},
   {"n": "11001", "name": "Sparkelf", "element": "fire", "form": "Base", "region": "special"},
   {"n": "11001", "name": "Sparkelf", "element": "fire", "form": "Prismana", "umbral": false, "region": "special"},
