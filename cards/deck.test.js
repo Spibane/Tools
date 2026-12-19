@@ -12,9 +12,9 @@ test("custom cards: one a line, with x3 or ×3 for copies", () => {
     ["Fireball", "Fireball", "Fireball", "Shield", "Mix3", "x2", "Bolt", "Bolt", "None"]);
 });
 
-test("a deck is the standard 52, jokers and custom cards, once for each deck", () => {
-  const d = buildDeck({ std: true, jokers: 2, decks: 2, custom: "Wild x2" });
+test("a deck is the standard 52, jokers and custom cards, once for each copy", () => {
+  const d = buildDeck({ std: true, jokers: 2, copies: 2, custom: "Wild x2" });
   assert.strictEqual(d.length, 2 * (52 + 2 + 2));
   assert.strictEqual(new Set(d).size, 52 + 2);
-  assert.strictEqual(buildDeck({ std: false, jokers: 0, decks: 3, custom: "" }).length, 0);
+  assert.strictEqual(buildDeck({ std: false, jokers: 0, copies: 3, custom: "" }).length, 0);
 });

@@ -3,7 +3,7 @@
 The site has no version numbers; changes are grouped by the day they were made.
 
 ### 2026-12-19
-- Added Cards: draw from a standard deck, with jokers, several decks shuffled together and cards of your own, deal hands, hide a hand, and move any cards between the table, hands, the discard pile and the deck
+- Added Cards: draw from a standard deck, with jokers, copies shuffled together and cards of your own, or from several decks at once, each with its own back color; deal hands, hide a hand, and move any cards between the table, hands, the discard pile and the deck
 - Added Scoundrel, Zach Gage and Kurt Bieg's solo dungeon crawl, in a new Play section. A game in progress is kept, and so is your best score
 
 ### 2026-12-18

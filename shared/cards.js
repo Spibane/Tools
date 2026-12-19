@@ -9,12 +9,13 @@ const standardDeck = () => SUITS.flatMap(s => RANKS.map(r => r + s));
 const rankSuit = c => { const m = /^(A|[2-9]|10|J|Q|K)([♠♥♦♣])$/.exec(c); return m && [m[1], m[2]]; };
 const cardName = c => { const rs = rankSuit(c); return rs ? (RANK_NAMES[rs[0]] || rs[0]) + " of " + SUIT_NAMES[rs[1]] : c; };
 
-// A card as markup. tag is its element (a button to make it pressable), attrs go on it as they are, and down draws its back.
-function cardFace(c, { tag = "span", attrs = "", down = false } = {}) {
+// A card as markup. tag is its element (a button to make it pressable), attrs go on it as they are, and down draws its back,
+// in the color back if given. label replaces what a screen reader says for it.
+function cardFace(c, { tag = "span", attrs = "", down = false, back = "", label = "" } = {}) {
   const rs = !down && rankSuit(c), red = rs && (rs[1] === "♥" || rs[1] === "♦");
   const corner = b => `<span class="pc-corner${b}" aria-hidden="true">${rs[0]}<br>${rs[1]}</span>`;
   const body = down ? "" : rs ? corner("") + `<span class="pc-mid" aria-hidden="true">${rs[1]}</span>` + corner(" b")
     : `<span class="pc-text" aria-hidden="true">${esc(c)}</span>`;
   const cls = "pcard" + (down ? " down" : red ? " red" : "");
-  return `<${tag} class="${cls}"${tag === "span" ? ' role="img"' : ""} ${attrs} aria-label="${esc(down ? "Face-down card" : cardName(c))}">${body}</${tag}>`;
+  return `<${tag} class="${cls}"${tag === "span" ? ' role="img"' : ""}${back ? ` style="--back:${back}"` : ""} ${attrs} aria-label="${esc(label || (down ? "Face-down card" : cardName(c)))}">${body}</${tag}>`;
 }

@@ -1,12 +1,16 @@
 /* Cards. Buttons, panels, fields, the draw button and the hands header come from shared/base.css, the cards from shared/cards.css.
    Loaded after both. */
 .form-row input[type="number"] { width: 6em; }
+#deck-settings button, #add-deck { margin-top: 8px; }
 .count { color: var(--muted); font-weight: 600; }
 
 /* The top of the panel: the deck and discard piles, then what to do with the deck */
 .top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+#piles { display: contents; }
 .pile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .pile-name { font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+/* A deck not drawn from fades back */
+.pile button.pcard[aria-pressed="false"] { opacity: 0.4; }
 /* Smaller on phones, so the deck's buttons still fit beside them */
 @media (max-width: 480px) { .pile .pcard, .pile .slot { font-size: 14px; } }
 .pile button:not(.pcard) { font-size: 0.8rem; padding: 2px 8px; }
