@@ -361,10 +361,11 @@ function backups({ what, keys, file, renamed = {}, legacy, merge, title, intro, 
   // Every tool on the site, in the hub's own groups. The breadcrumb bar's switcher
   // is built from this, so adding a tool means adding it here and in index.html.
   const TOOLS = [
-    ["Pick at random", [["randomizer/", "Randomizer"], ["dice/", "Dice Roller"], ["bingo/", "Bingo Cards"],
+    ["Pick at random", [["randomizer/", "Randomizer"], ["dice/", "Dice Roller"], ["cards/", "Cards"], ["bingo/", "Bingo Cards"],
                         ["names/", "Character Names", "Beta"]]],
     ["Run a session", [["turns/", "Turn Tracker"], ["score/", "Score Pad"], ["brackets/", "Brackets"]]],
     ["Keep track", [["tasks/", "Tasks and Events"], ["odds/", "Drop Odds"]]],
+    ["Play", [["play/scoundrel/", "Scoundrel"]]],
     ["Games", [["games/aniimo/", "Aniimo"], ["games/dbd/", "Dead by Daylight"],
                ["games/ffxiv/", "Final Fantasy XIV"], ["games/marvel-rivals/", "Marvel Rivals"],
                ["games/outlast-trials/", "The Outlast Trials"]]],

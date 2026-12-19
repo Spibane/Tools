@@ -38,6 +38,7 @@ A static site with no build step, framework or server. Each tool is a folder wit
 |---|---|---|
 | Pick at random | [Randomizer](https://spibane.com/randomizer/) | Picks at random from your own lists |
 | Pick at random | [Dice Roller](https://spibane.com/dice/) | Dice like 2d6+3, and coin flips |
+| Pick at random | [Cards](https://spibane.com/cards/) | Draws and hands from any deck |
 | Pick at random | [Bingo Cards](https://spibane.com/bingo/) | Bingo cards from your own list |
 | Pick at random | [Character Names](https://spibane.com/names/) | Names that fit a game's races and clans (beta) |
 | Run a session | [Turn Tracker](https://spibane.com/turns/) | Turn order with skips, holds and notes |
@@ -45,6 +46,7 @@ A static site with no build step, framework or server. Each tool is a folder wit
 | Run a session | [Brackets](https://spibane.com/brackets/) | Elimination brackets and round robins |
 | Keep track | [Tasks and Events](https://spibane.com/tasks/) | Checklists that reset, and events that end |
 | Keep track | [Drop Odds](https://spibane.com/odds/) | The chance a drop has dropped by now |
+| Play | [Scoundrel](https://spibane.com/play/scoundrel/) | A solo dungeon crawl with a deck of cards |
 | Games | [Aniimo](https://spibane.com/games/aniimo/) | Collection boxes and checklists |
 | Games | [Dead by Daylight](https://spibane.com/games/dbd/) | Loadout randomizer |
 | Games | [Final Fantasy XIV](https://spibane.com/games/ffxiv/) | Relic checklists and roulette job picker |
@@ -58,16 +60,18 @@ A static site with no build step, framework or server. Each tool is a folder wit
 .
 ├── index.html          # Hub page: tool list and site-wide backup
 ├── 404.html
-├── shared/             # base.css, site.js, logo and link preview image
+├── shared/             # base.css, site.js, cards.css and cards.js (playing cards), logo and link preview image
 ├── tasks/              # Each non-game tool: index.html + style.css
 ├── randomizer/
 ├── odds/
 ├── bingo/
 ├── dice/
+├── cards/              # deck.js builds the deck from its settings
 ├── turns/
 ├── score/
 ├── brackets/
 ├── names/              # engine.js (the generator) + data/ (one file per game, plus harvested name lists)
+├── play/               # Games to play: scoundrel/ (game.js holds the rules)
 └── games/
     ├── aniimo/         # collection/, checklist/, data/ (forms, spawns, categories)
     ├── dbd/            # loadout/, data/ (loadout.js + update.py)
@@ -86,7 +90,7 @@ python3 -m http.server     # then open http://localhost:8000
 
 ## Tests
 
-`node --test tasks/ brackets/ names/` checks the Tasks reset times, including the days the clocks change, plays brackets of every size through with random winners, and forces strings into names for every race. There's no other test suite.
+`node --test tasks/ brackets/ names/ cards/ play/` checks the Tasks reset times, including the days the clocks change, plays brackets of every size through with random winners, forces strings into names for every race, builds Cards decks, and plays Scoundrel's rules and hundreds of random games. There's no other test suite.
 
 ## Updating Data
 

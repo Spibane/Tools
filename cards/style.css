@@ -1,0 +1,28 @@
+/* Cards. Buttons, panels, fields, the draw button and the hands header come from shared/base.css, the cards from shared/cards.css.
+   Loaded after both. */
+
+/* The deck: its count, then what to do with it */
+.deck-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+.deck-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.deck-row .field { margin: 0; font-size: 0.9rem; }
+#n { width: 5em; }
+.form-row input[type="number"] { width: 6em; }
+.stale { margin: 8px 0 0; }
+.count { color: var(--muted); font-weight: 600; }
+
+/* A zone: the table, the discard pile or a hand, with its buttons, then its cards */
+.zone { margin-top: 16px; }
+#hands .zone { background: var(--surface); border: var(--rim-2) solid var(--rim); padding: 8px 10px 10px; margin: 0 0 10px; }
+.zone-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.zone h3 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.zone-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Room above the cards for a picked one to rise into */
+.zone-cards { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; }
+.zone-cards:empty { padding: 0; }
+
+/* Where to move the picked cards: stays at the bottom of the screen while any are picked */
+.move-bar { position: sticky; bottom: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  margin-top: 14px; padding: 10px 12px; background: var(--surface); border: var(--rim-3) solid var(--rim); }
+.move-bar b { margin-right: 4px; }
+body:has(.move-bar:not([hidden])) .to-top { display: none; } /* it would sit on top of the bar */
+@media print { .deck-row, .zone-buttons, .move-bar, #add { display: none; } }
