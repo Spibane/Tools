@@ -11,6 +11,8 @@
 /* The back: the site's gradient, hatched */
 .pcard.down { --pc-bg: repeating-linear-gradient(45deg, rgb(18 18 18 / 0.35) 0 2px, transparent 2px 7px), var(--brand); }
 @supports (corner-shape: bevel) { .pcard { corner-shape: bevel; border-radius: var(--cut-s) 0 var(--cut-s) 0; } }
+/* An empty place for a card, the size of one */
+.slot { display: block; flex: none; width: 4em; height: 5.6em; font-size: 16px; border: var(--rim-2) dashed var(--rim); opacity: 0.5; }
 .pc-corner { position: absolute; top: 0.3em; left: 0.3em; font-size: 0.75em; text-align: center; }
 .pc-corner.b { top: auto; left: auto; bottom: 0.3em; right: 0.3em; transform: rotate(180deg); }
 .pc-mid { font-size: 1.9em; }

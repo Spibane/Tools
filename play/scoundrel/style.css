@@ -16,9 +16,6 @@
 .acts { display: grid; gap: 6px; width: 100%; max-width: 11em; }
 @media (max-width: 560px) { .room { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* An empty place for a card, the size of one */
-.slot { display: block; width: 4em; height: 5.6em; font-size: 16px; border: var(--rim-2) dashed var(--rim); opacity: 0.5; }
-
 /* The weapon, with the monsters it has slain fanned over its right edge, each corner showing and the last on top */
 .weapon { display: flex; align-items: flex-start; min-height: 5.6em; }
 .weapon .pcard, .weapon .slot { font-size: 18px; }

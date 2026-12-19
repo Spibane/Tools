@@ -31,17 +31,17 @@
 </fieldset>
 </details>
 <section class="panel" aria-labelledby="deck-h">
-<div class="deck-head"><h2 id="deck-h">Deck <span class="count" id="left"></span></h2>
-<div class="deck-row">
-<label class="field">Cards <input type="number" id="n" min="1" max="999"></label>
-<button type="button" class="roll" id="draw">Draw</button>
-<button type="button" id="deal">Deal to hands</button>
-<button type="button" id="shuffle">Shuffle</button>
-<button type="button" id="reset">New deck</button>
-</div></div>
+<h2 id="deck-h" class="vh">Deck</h2>
+<div class="top">
+<div class="pile" id="deck-pile"></div>
+<div class="pile" id="discard-pile"></div>
+<div class="deck-acts">
+<div class="draw-row"><input type="number" id="n" min="1" max="999" aria-label="Cards to draw" title="Cards to draw"><button type="button" class="roll" id="draw">Draw</button></div>
+<div class="deck-buttons"><button type="button" id="deal">Deal</button><button type="button" id="shuffle">Shuffle</button><button type="button" id="reset">New deck</button></div>
+</div>
+</div>
 <p class="stale" id="stale" hidden>New deck uses the new settings.</p>
 <div id="table"></div>
-<div id="discard"></div>
 </section>
 <section aria-labelledby="hands-h">
 <div class="history-head"><h2 id="hands-h">Hands</h2><button type="button" id="add">Add hand</button></div>
@@ -72,22 +72,27 @@ const save=()=>store.save('cards',state);
 let sel=[];
 const zone=k=>k==='t'?state.table:k==='d'?state.discard:state.hands[+k.slice(1)].cards;
 
-const zoneHTML=(k,title,cards,buttons,down)=>'<section class="zone"><div class="zone-head"><h3>'+title+' <span class="count">'+cards.length+'</span></h3>'+
+const cardButton=(k,i,c,down)=>cardFace(c,{tag:'button',down,attrs:'type="button" data-k="'+k+'" data-i="'+i+'" aria-pressed="'+sel.includes(k+':'+i)+'"'});
+// A zone: its name and count, its buttons, then its cards fanned out like a hand
+const zoneHTML=(k,name,cards,buttons,down)=>'<section class="zone"><div class="zone-head"><h3>'+name+' <span class="count">'+cards.length+'</span></h3>'+
   '<div class="zone-buttons">'+(cards.length?'<button type="button" data-act="all" data-k="'+k+'">All</button>':'')+buttons+'</div></div>'+
-  '<div class="zone-cards">'+cards.map((c,i)=>cardFace(c,{tag:'button',down,attrs:'type="button" data-k="'+k+'" data-i="'+i+'" aria-pressed="'+sel.includes(k+':'+i)+'"'})).join('')+'</div></section>';
+  '<div class="fan">'+cards.map((c,i)=>cardButton(k,i,c,down)).join('')+'</div></section>';
+// A pile shows only its top card, with its name and count under it
+const pileHTML=(name,count,card,extra)=>card+'<span class="pile-name">'+name+' <span class="count">'+count+'</span></span>'+extra;
+const slot='<span class="slot"></span>';
 function render(){
-  const left=state.deck.length;
-  $('left').textContent=left;
+  const left=state.deck.length,d=state.discard;
+  $('deck-pile').innerHTML=pileHTML('Deck',left,left?cardFace('',{down:true}):slot,'');
+  $('discard-pile').innerHTML=pileHTML('Discard',d.length,d.length?cardButton('d',d.length-1,d[d.length-1]):slot,
+    d.length?'<button type="button" data-act="back">Shuffle in</button>':'');
   $('draw').disabled=!left;
   $('deal').disabled=!left||!state.hands.length;
   $('shuffle').disabled=left<2;
   $('stale').hidden=state.built===settingsKey();
   $('table').innerHTML=zoneHTML('t','Table',state.table,'');
-  $('discard').innerHTML=zoneHTML('d','Discard',state.discard,state.discard.length?'<button type="button" data-act="back">Shuffle into deck</button>':'');
-  $('hands').innerHTML=state.hands.map((h,i)=>zoneHTML('h'+i,esc(h.name),h.cards,
+  $('hands').innerHTML=state.hands.map((h,i)=>zoneHTML('h'+i,'<button type="button" class="h-name" data-act="rename" data-h="'+i+'" title="Rename">'+esc(h.name)+'</button>',h.cards,
     '<button type="button" data-act="hdraw" data-h="'+i+'"'+(left?'':' disabled')+'>Draw</button>'+
     '<button type="button" class="mark" data-act="hide" data-h="'+i+'" aria-pressed="'+h.hidden+'">Hide</button>'+
-    '<button type="button" data-act="rename" data-h="'+i+'">Rename</button>'+
     '<button type="button" data-act="remove" data-h="'+i+'" aria-label="'+esc('Remove '+h.name)+'">×</button>',h.hidden)).join('');
   $('move').hidden=!sel.length;
   $('move').innerHTML='<b>Move '+sel.length+' to</b>'+[['t','Table'],...state.hands.map((h,i)=>['h'+i,esc(h.name)]),['d','Discard'],['top','Deck top'],['bottom','Deck bottom']]
