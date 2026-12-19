@@ -7,10 +7,16 @@
 /* The top of the panel: the deck and discard piles, then what to do with the deck */
 .top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
 #piles { display: contents; }
+.deck { display: flex; gap: 6px; }
 .pile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.pile-name { font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.pile-name { max-width: 5.5rem; font-size: 0.85rem; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.pile-name .h-name { text-align: center; }
+/* A face-up card is washed with its deck's back color, pale enough to keep red ink at 4.5:1 on every color.
+   The default back's gradient is pale already, so it takes less. */
+.pcard { --wash: rgb(255 255 255 / 0.65); --pc-bg: linear-gradient(var(--wash), var(--wash)), var(--back, var(--brand)); }
+.pcard[style*="--back"] { --wash: rgb(255 255 255 / 0.88); }
 /* A deck not drawn from fades back */
-.pile button.pcard[aria-pressed="false"] { opacity: 0.4; }
+.pile button.pcard[data-act="on"][aria-pressed="false"] { opacity: 0.4; }
 /* Smaller on phones, so the deck's buttons still fit beside them */
 @media (max-width: 480px) { .pile .pcard, .pile .slot { font-size: 14px; } }
 .pile button:not(.pcard) { font-size: 0.8rem; padding: 2px 8px; }
