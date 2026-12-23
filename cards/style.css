@@ -1,0 +1,59 @@
+/* Cards. Buttons, panels, fields, the draw button and the hands header come from shared/base.css, the cards from shared/cards.css.
+   Loaded after both. */
+.form-row input[type="number"] { width: 6em; }
+#deck-settings button, #add-deck { margin-top: 8px; }
+.count { color: var(--muted); font-weight: 600; }
+
+/* The top of the panel: the deck and discard piles, then what to do with the deck */
+.top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+#piles { display: contents; }
+.deck { display: flex; gap: 6px; }
+.pile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pile-name { max-width: 5.5rem; font-size: 0.85rem; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.pile-name .h-name { text-align: center; }
+/* A face-up card is washed with its deck's back color, pale enough to keep red ink at 4.5:1 on every color.
+   The default back's gradient is pale already, so it takes less. */
+.pcard { --wash: rgb(255 255 255 / 0.65); --pc-bg: linear-gradient(var(--wash), var(--wash)), var(--back, var(--brand)); }
+.pcard[style*="--back"] { --wash: rgb(255 255 255 / 0.88); }
+/* A deck not drawn from fades back */
+.pile button.pcard[data-act="on"][aria-pressed="false"] { opacity: 0.4; }
+/* Smaller on phones, so the deck's buttons still fit beside them */
+@media (max-width: 480px) { .pile .pcard, .pile .slot { font-size: 14px; } }
+.pile button:not(.pcard) { font-size: 0.8rem; padding: 2px 8px; }
+.deck-acts { flex: 1 1 8.5em; display: grid; gap: 8px; align-content: start; }
+.draw-row { display: flex; align-items: center; gap: 8px; }
+#n { width: 3.2em; align-self: stretch; font-size: 1.05rem; font-weight: 600; }
+#draw { padding: 8px 16px; }
+.deck-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.stale { margin: 10px 0 0; }
+
+/* A zone: the table or a hand, its name and buttons on one line, then its cards */
+.zone { margin-top: 14px; }
+.zone-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.zone h3 { margin: 0; font-size: 1.05rem; min-width: 0; overflow-wrap: anywhere; }
+.zone-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.zone-buttons button { padding: 3px 10px; }
+/* A hand's name renames it when pressed, so it reads as the heading it is until hovered */
+.h-name { font: inherit; padding: 0 2px; border: 0; background: none; text-align: left; }
+.h-name:hover { background: none; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* Cards fanned like a held hand, each over the last with its corner showing. The padding makes room for the
+   first card's pull to the left, on every line, and above for a picked card to rise into. */
+.fan { --lap: 2.2em; display: flex; flex-wrap: wrap; row-gap: 10px; padding: 10px 0 2px var(--lap); font-size: 16px; }
+.fan .pcard { margin-left: calc(-1 * var(--lap)); }
+.fan:empty { padding: 0; }
+@media (min-width: 700px) { .fan { --lap: 1.5em; } }
+/* The table is the panel's play area, marked out even when there's nothing on it */
+#table .zone { border-top: var(--rim-2) dashed var(--rim); padding-top: 10px; }
+
+/* Hands: tiles, side by side where there's room */
+#hands { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 10px; }
+#hands .zone { margin: 0; background: var(--surface); border: var(--rim-2) solid var(--rim); padding: 8px 10px 10px; }
+
+/* Where to move the picked cards: stays at the bottom of the screen while any are picked */
+.move-bar { position: sticky; bottom: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  margin-top: 14px; padding: 10px 12px; background: var(--surface); border: var(--rim-3) solid var(--rim); }
+.move-bar b { margin-right: 4px; }
+.move-bar button { padding: 3px 10px; }
+body:has(.move-bar:not([hidden])) .to-top { display: none; } /* it would sit on top of the bar */
+@media print { .deck-acts, .zone-buttons, .pile button:not(.pcard), .move-bar, #add { display: none; } }

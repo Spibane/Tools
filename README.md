@@ -38,6 +38,7 @@ A static site with no build step, framework or server. Each tool is a folder wit
 |---|---|---|
 | Pick at random | [Randomizer](https://spibane.com/randomizer/) | Picks at random from your own lists |
 | Pick at random | [Dice Roller](https://spibane.com/dice/) | Dice like 2d6+3, and coin flips |
+| Pick at random | [Cards](https://spibane.com/cards/) | Draws and hands from any deck |
 | Pick at random | [Bingo Cards](https://spibane.com/bingo/) | Bingo cards from your own list |
 | Pick at random | [Character Names](https://spibane.com/names/) | Names that fit a game's races and clans (beta) |
 | Run a session | [Turn Tracker](https://spibane.com/turns/) | Turn order with skips, holds and notes |
@@ -58,12 +59,13 @@ A static site with no build step, framework or server. Each tool is a folder wit
 .
 ├── index.html          # Hub page: tool list and site-wide backup
 ├── 404.html
-├── shared/             # base.css, site.js, logo and link preview image
+├── shared/             # base.css, site.js, cards.css and cards.js (playing cards), logo and link preview image
 ├── tasks/              # Each non-game tool: index.html + style.css
 ├── randomizer/
 ├── odds/
 ├── bingo/
 ├── dice/
+├── cards/              # deck.js builds the deck from its settings
 ├── turns/
 ├── score/
 ├── brackets/
@@ -86,7 +88,7 @@ python3 -m http.server     # then open http://localhost:8000
 
 ## Tests
 
-`node --test tasks/ brackets/ names/` checks the Tasks reset times, including the days the clocks change, plays brackets of every size through with random winners, and forces strings into names for every race. There's no other test suite.
+`node --test tasks/ brackets/ names/ cards/` checks the Tasks reset times, including the days the clocks change, plays brackets of every size through with random winners, forces strings into names for every race, and builds Cards decks. There's no other test suite.
 
 ## Updating Data
 

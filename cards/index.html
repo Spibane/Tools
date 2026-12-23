@@ -1,0 +1,207 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cards</title>
+<meta name="description" content="Draws and hands from a deck of cards, or your own.">
+<meta property="og:title" content="Cards">
+<meta property="og:description" content="Draws and hands from a deck of cards, or your own.">
+<meta property="og:url" content="https://spibane.com/cards/">
+<meta property="og:site_name" content="Spibane's Tools for Everything">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://spibane.com/shared/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../shared/base.css">
+<script src="../shared/site.js"></script>
+<link rel="stylesheet" href="../shared/cards.css">
+<script src="../shared/cards.js"></script>
+<script src="deck.js"></script>
+<link rel="stylesheet" href="style.css"></head><body><main>
+<a class="back" href="../">Back to All Tools</a>
+<h1>Cards</h1>
+<p class="intro">Draws and hands from a deck of cards, or your own.</p>
+<details class="settings"><summary><h2>Settings</h2></summary>
+<div id="deck-settings"></div>
+<button type="button" id="add-deck">Add deck</button>
+</details>
+<section class="panel" aria-labelledby="deck-h">
+<h2 id="deck-h" class="vh">Deck</h2>
+<div class="top">
+<div id="piles"></div>
+<div class="deck-acts">
+<div class="draw-row"><input type="number" id="n" min="1" max="999" aria-label="Cards to draw" title="Cards to draw"><button type="button" class="roll" id="draw">Draw</button></div>
+<div class="deck-buttons"><button type="button" id="deal">Deal</button><button type="button" id="shuffle">Shuffle</button><button type="button" id="reset">New deck</button></div>
+</div>
+</div>
+<p class="stale" id="stale" hidden>New deck uses the new settings.</p>
+<div id="table"></div>
+</section>
+<section aria-labelledby="hands-h">
+<div class="history-head"><h2 id="hands-h">Hands</h2><button type="button" id="add">Add hand</button></div>
+<div id="hands"></div>
+</section>
+<div class="move-bar" id="move" hidden></div>
+</main>
+<script>
+// Saved as {n (cards to draw), decks: [{name, back, std, jokers, copies, custom (its settings), built (the settings its cards were made with),
+// on (drawn from), cards (top first), discard}], table, hands: [{name, hidden, cards}]}. A card is {d (its deck's index), c (its label)}.
+const BACKS={'':['Default',''],red:['Red','#c92a2a'],blue:['Blue','#1971c2'],green:['Green','#2f9e44'],purple:['Purple','#7048e8'],orange:['Orange','#e8590c'],grey:['Grey','#495057']};
+const LIMITS={jokers:[0,20,0],copies:[1,10,1]};
+const num=(v,lo,hi,d)=>Number.isInteger(+v)&&v!==''?Math.min(Math.max(+v,lo),hi):d;
+const saved=store.load('cards',{}),decks=Array.isArray(saved.decks)?saved.decks.filter(d=>d&&typeof d==='object'):[];
+const cardsOf=a=>Array.isArray(a)?a.filter(c=>c&&typeof c.c==='string'&&Number.isInteger(c.d)&&c.d>=0&&c.d<decks.length).map(c=>({d:c.d,c:c.c})):[];
+// Anything a hand-edited or damaged file got wrong falls back to a default rather than breaking the page
+const state={n:num(saved.n,1,999,1),
+  decks:decks.map(d=>({name:typeof d.name==='string'?d.name.slice(0,60):'',back:Object.hasOwn(BACKS,d.back)?d.back:'',std:d.std!==false,jokers:num(d.jokers,...LIMITS.jokers),copies:num(d.copies,...LIMITS.copies),
+    custom:typeof d.custom==='string'?d.custom:'',on:d.on!==false,built:d.built,cards:Array.isArray(d.cards)?cardsOf(d.cards):null,discard:cardsOf(d.discard)})),
+  table:cardsOf(saved.table),
+  hands:(Array.isArray(saved.hands)?saved.hands:[]).filter(h=>h&&typeof h==='object').map(h=>({name:String(h.name||'Hand'),hidden:!!h.hidden,cards:cardsOf(h.cards)}))};
+const settingsKey=d=>JSON.stringify([d.std,d.jokers,d.copies,d.custom]);
+const blank=back=>({name:'',back,std:true,jokers:0,copies:1,custom:'',on:true});
+// The table and every hand, each replaced with f of it
+function eachZone(f){state.table=f(state.table);state.hands.forEach(h=>{h.cards=f(h.cards);});}
+// A deck's cards gathered back from wherever they are, into a new shuffled deck made from its settings
+function rebuild(i){
+  const d=state.decks[i];
+  eachZone(a=>a.filter(c=>c.d!==i));
+  d.cards=shuffle(buildDeck(d).map(c=>({d:i,c})));d.discard=[];d.built=settingsKey(d);
+}
+if(!state.decks.length)state.decks.push(blank(''));
+state.decks.forEach((d,i)=>{if(!d.cards)rebuild(i);});
+const save=()=>store.save('cards',state);
+const deckName=i=>state.decks[i].name||(state.decks.length>1?'Deck '+(i+1):'Deck');
+const backOf=i=>BACKS[state.decks[i].back][1];
+// The decks drawn from: the ones switched on, or the only one
+const drawing=()=>state.decks.filter(d=>d.on||state.decks.length===1);
+
+// Picked cards, as "zone:index", where a zone is t (the table), d0, d1… (the decks' discard piles) or h0, h1… (the hands)
+let sel=[];
+const zone=k=>k==='t'?state.table:k[0]==='d'?state.decks[+k.slice(1)].discard:state.hands[+k.slice(1)].cards;
+
+const cardButton=(k,i,c,down)=>cardFace(c.c,{tag:'button',down,back:backOf(c.d),attrs:'type="button" data-k="'+k+'" data-i="'+i+'" aria-pressed="'+sel.includes(k+':'+i)+'"'});
+// A zone: its name and count, its buttons, then its cards fanned out like a hand
+const zoneHTML=(k,name,cards,buttons,down)=>'<section class="zone"><div class="zone-head"><h3>'+name+' <span class="count">'+cards.length+'</span></h3>'+
+  '<div class="zone-buttons">'+(cards.length?'<button type="button" data-act="all" data-k="'+k+'">All</button>':'')+buttons+'</div></div>'+
+  '<div class="fan">'+cards.map((c,i)=>cardButton(k,i,c,down)).join('')+'</div></section>';
+// A pile shows only its top card, with its name and count under it
+const pileHTML=(name,count,card,extra)=>'<div class="pile">'+card+'<span class="pile-name">'+name+' <span class="count">'+count+'</span></span>'+extra+'</div>';
+// A deck and its discard pile, side by side. The deck's name renames it when pressed.
+const deckHTML=(d,i)=>{
+  const dc=d.discard;
+  return '<div class="deck">'+pileHTML('<button type="button" class="h-name" data-act="rename-deck" data-deck="'+i+'" title="Rename">'+esc(deckName(i))+'</button>',d.cards.length,deckCard(d,i),'')+
+    pileHTML('Discard',dc.length,dc.length?cardButton('d'+i,dc.length-1,dc[dc.length-1]):slot,dc.length?'<button type="button" data-act="back" data-deck="'+i+'">Shuffle in</button>':'')+'</div>';
+};
+const slot='<span class="slot"></span>';
+// With more than one deck, each deck's card picks whether Draw and Deal take from it
+const deckCard=(d,i)=>!d.cards.length?slot:state.decks.length<2?cardFace('',{down:true,back:backOf(i)}):
+  cardFace('',{tag:'button',down:true,back:backOf(i),label:deckName(i),attrs:'type="button" data-act="on" data-deck="'+i+'" aria-pressed="'+d.on+'" title="Draw from this deck"'});
+function render(){
+  const from=drawing(),left=from.reduce((n,d)=>n+d.cards.length,0);
+  $('piles').innerHTML=state.decks.map(deckHTML).join('');
+  $('draw').disabled=!left;
+  $('deal').disabled=!left||!state.hands.length;
+  $('shuffle').disabled=from.every(d=>d.cards.length<2);
+  $('stale').hidden=state.decks.every(d=>d.built===settingsKey(d));
+  $('table').innerHTML=zoneHTML('t','Table',state.table,'');
+  $('hands').innerHTML=state.hands.map((h,i)=>zoneHTML('h'+i,'<button type="button" class="h-name" data-act="rename" data-h="'+i+'" title="Rename">'+esc(h.name)+'</button>',h.cards,
+    '<button type="button" data-act="hdraw" data-h="'+i+'"'+(left?'':' disabled')+'>Draw</button>'+
+    '<button type="button" class="mark" data-act="hide" data-h="'+i+'" aria-pressed="'+h.hidden+'">Hide</button>'+
+    '<button type="button" data-act="remove" data-h="'+i+'" aria-label="'+esc('Remove '+h.name)+'">×</button>',h.hidden)).join('');
+  $('move').hidden=!sel.length;
+  $('move').innerHTML='<b>Move '+sel.length+' to</b>'+[['t','Table'],...state.hands.map((h,i)=>['h'+i,esc(h.name)]),['d','Discard'],['top','Deck top'],['bottom','Deck bottom']]
+    .map(([k,name])=>'<button type="button" data-to="'+k+'">'+name+'</button>').join('')+'<button type="button" data-to="">Cancel</button>';
+}
+// Only when decks are added or removed, so typing in a field never loses its place
+function renderSettings(){
+  $('deck-settings').innerHTML=state.decks.map((d,i)=>'<fieldset data-deck="'+i+'"><legend>'+deckName(i)+'</legend>'+
+    '<label class="toggle"><input type="checkbox" data-f="std"'+(d.std?' checked':'')+'> Standard 52 cards</label>'+
+    '<div class="form-row"><label class="field">Jokers <input type="number" data-f="jokers" min="0" max="20" value="'+d.jokers+'"></label>'+
+    '<label class="field">Copies <input type="number" data-f="copies" min="1" max="10" value="'+d.copies+'"></label>'+
+    '<label class="field">Back <select data-f="back">'+Object.entries(BACKS).map(([k,[name]])=>'<option value="'+k+'"'+(k===d.back?' selected':'')+'>'+name+'</option>').join('')+'</select></label></div>'+
+    '<label class="field">Custom cards <span class="hint">One a line. Fireball x3 is three.</span><textarea data-f="custom" rows="4" spellcheck="false">'+esc(d.custom)+'</textarea></label>'+
+    (state.decks.length>1?'<button type="button" data-act="rmdeck" data-deck="'+i+'">Remove deck</button>':'')+'</fieldset>').join('');
+}
+// Every change but picking cards saves and redraws, and lets go of what was picked, since indexes move
+const done=()=>{sel=[];save();render();};
+
+function move(to){
+  const picked=sel.map(s=>{const [k,i]=s.split(':');return [k,+i];}),cards=picked.map(([k,i])=>zone(k)[i]);
+  // Highest index first, so taking one out never moves another still to take
+  [...picked].sort((a,b)=>b[1]-a[1]).forEach(([k,i])=>zone(k).splice(i,1));
+  // Back on a deck or a discard pile, each card goes to its own deck's
+  if(to==='d')cards.forEach(c=>state.decks[c.d].discard.push(c));
+  else if(to==='top')[...cards].reverse().forEach(c=>state.decks[c.d].cards.unshift(c));
+  else if(to==='bottom')cards.forEach(c=>state.decks[c.d].cards.push(c));
+  else zone(to).push(...cards);
+}
+
+$('draw').addEventListener('click',()=>{for(const d of drawing())state.table.push(...d.cards.splice(0,state.n));done();});
+$('deal').addEventListener('click',()=>{
+  for(const d of drawing())for(let r=0;r<state.n;r++)for(const h of state.hands)if(d.cards.length)h.cards.push(d.cards.shift());
+  done();
+});
+$('shuffle').addEventListener('click',()=>{drawing().forEach(d=>shuffle(d.cards));done();});
+$('reset').addEventListener('click',async()=>{
+  const ids=state.decks.flatMap((d,i)=>drawing().includes(d)?[i]:[]);
+  const out=[state.table,...state.hands.map(h=>h.cards)].flat().some(c=>ids.includes(c.d))||ids.some(i=>state.decks[i].discard.length);
+  if(out&&!await ask('Gather every card into a new shuffled deck?',{confirm:'New deck'}))return;
+  ids.forEach(rebuild);done();
+});
+$('add').addEventListener('click',()=>{state.hands.push({name:'Hand '+(state.hands.length+1),hidden:false,cards:[]});done();});
+$('add-deck').addEventListener('click',()=>{
+  const used=state.decks.map(d=>d.back);
+  state.decks.push(blank(Object.keys(BACKS).find(k=>!used.includes(k))??''));
+  rebuild(state.decks.length-1);renderSettings();done();
+});
+$('n').addEventListener('change',e=>{state.n=num(e.target.value,1,999,1);e.target.value=state.n;save();});
+function setField(el){
+  const f=el.dataset.f,d=state.decks[+el.closest('fieldset').dataset.deck];
+  if(f==='std')d.std=el.checked;
+  else if(f==='back'||f==='custom')d[f]=el.value;
+  else{d[f]=num(el.value,...LIMITS[f]);el.value=d[f];}
+  save();render();
+}
+$('deck-settings').addEventListener('change',e=>{if(e.target.dataset.f&&e.target.dataset.f!=='custom')setField(e.target);});
+$('deck-settings').addEventListener('input',e=>{if(e.target.dataset.f==='custom')setField(e.target);});
+
+$('move').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.to)move(b.dataset.to);
+  done();
+});
+document.querySelector('main').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-k],button[data-act]');if(!b||b.closest('#move'))return;
+  const act=b.dataset.act,h=state.hands[+b.dataset.h],d=state.decks[+b.dataset.deck];
+  if(!act){const id=b.dataset.k+':'+b.dataset.i;sel=toggleIn(sel,id);return render();}
+  if(act==='all'){
+    const ids=zone(b.dataset.k).map((c,i)=>b.dataset.k+':'+i),all=ids.every(id=>sel.includes(id));
+    sel=sel.filter(id=>!ids.includes(id)).concat(all?[]:ids);
+    return render();
+  }
+  if(act==='on'){d.on=!d.on;save();return render();}
+  if(act==='back'){d.cards.push(...d.discard);d.discard=[];shuffle(d.cards);}
+  else if(act==='hdraw')for(const d of drawing())h.cards.push(...d.cards.splice(0,state.n));
+  else if(act==='hide')h.hidden=!h.hidden;
+  else if(act==='rename'){const name=await ask('Name this hand',{confirm:'Rename',input:h.name});if(!name||!name.trim())return;h.name=name.trim();}
+  else if(act==='remove'){
+    if(h.cards.length&&!await ask('Remove '+h.name+'? Its cards go to the discard piles.',{confirm:'Remove'}))return;
+    h.cards.forEach(c=>state.decks[c.d].discard.push(c));state.hands.splice(+b.dataset.h,1);
+  }
+  else if(act==='rename-deck'){
+    const name=await ask('Name this deck',{confirm:'Rename',input:deckName(+b.dataset.deck)});if(!name||!name.trim())return;
+    d.name=name.trim().slice(0,60);renderSettings();
+  }
+  else if(act==='rmdeck'){
+    const i=+b.dataset.deck;
+    if(!await ask('Remove '+deckName(i)+' and all its cards?',{confirm:'Remove'}))return;
+    const fix=a=>a.filter(c=>c.d!==i).map(c=>c.d>i?{d:c.d-1,c:c.c}:c);
+    state.decks.splice(i,1);eachZone(fix);state.decks.forEach(k=>{k.cards=fix(k.cards);k.discard=fix(k.discard);});
+    renderSettings();
+  }
+  done();
+});
+
+$('n').value=state.n;
+renderSettings();render();
+backups({what:'cards',keys:['cards'],file:'cards.json'});
+</script></body></html>

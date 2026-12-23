@@ -1,0 +1,24 @@
+/* Playing cards (cardFace in shared/cards.js). Sized in em, so a page sets a card's font-size to scale it.
+   The face stays white with black or red ink in both themes, like a real card. */
+.pcard {
+  --pc-bg: #fff; --pc-ink: #121212;
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  width: 4em; height: 5.6em; padding: 0;
+  font: inherit; font-size: 16px; font-weight: 700; line-height: 1;
+  color: var(--pc-ink); background: var(--pc-bg); border: var(--rim-2) solid #121212;
+}
+.pcard.red { --pc-ink: #c92a2a; } /* 5.9:1 on white */
+/* The back: the site's gradient, or the color --back, hatched */
+.pcard.down { --pc-bg: repeating-linear-gradient(45deg, rgb(18 18 18 / 0.35) 0 2px, transparent 2px 7px), var(--back, var(--brand)); }
+@supports (corner-shape: bevel) { .pcard { corner-shape: bevel; border-radius: var(--cut-s) 0 var(--cut-s) 0; } }
+/* An empty place for a card, the size of one */
+.slot { display: block; flex: none; width: 4em; height: 5.6em; font-size: 16px; border: var(--rim-2) dashed var(--rim); opacity: 0.5; }
+.pc-corner { position: absolute; top: 0.3em; left: 0.3em; font-size: 0.75em; text-align: center; }
+.pc-corner.b { top: auto; left: auto; bottom: 0.3em; right: 0.3em; transform: rotate(180deg); }
+.pc-mid { font-size: 1.9em; }
+.pc-text { max-height: 100%; overflow: hidden; padding: 0.3em; font-size: 0.7em; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+/* A card you can press keeps its face on hover, and rises a little; a picked one rises further, ringed */
+button.pcard { font-size: 16px; cursor: pointer; }
+button.pcard:hover { background: var(--pc-bg); color: var(--pc-ink); border-color: #121212; transform: translateY(-2px); }
+button.pcard[aria-pressed="true"] { transform: translateY(-0.4em); outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { button.pcard:hover, button.pcard[aria-pressed="true"] { transform: none; } }

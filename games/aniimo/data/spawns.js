@@ -421,6 +421,8 @@ const SPAWNS = {
     {name: "Tidehaze Isle", rows: [
       {form: "Coastal Eko"},
       {form: "Prismana Eklue", need: ["Prismana Flow"]},
+      {form: "Coastal Squarrel"},
+      {form: "Coastal Squashel"},
       {form: "Grotto Reefish"},
       {form: "Grotto Coraliz"},
       {form: "Hypnowl"},

@@ -19,7 +19,8 @@
 //              form can be Umbral or it isn't known yet. Set by hand for Sparkelf, which AniimoTools
 //              lists as never Umbral but can be.
 //
-// Source: the official Aniimo wiki (wiki.aniimo.com), checked 10 December 2026.
+// Source: the official Aniimo wiki (wiki.aniimo.com), checked 10 December 2026, and every species'
+// form list rechecked 23 December 2026.
 // The wiki calls the Earth element Rock and the Light element Holy.
 // The wiki leaves out some Aniimo on purpose, so these are kept from the earlier fan-site data:
 //   Somniwing - base form, only so categories.js can exclude it (it only exists as Prismana).
@@ -177,8 +178,10 @@ const FORMS = [
   {"n": "046", "name": "Blazen", "element": "electric", "element2": "dark", "form": "Prismana", "umbral": false, "region": "breezy"},
   {"n": "046", "name": "Blazen", "element": "electric", "form": "Timberline", "region": "breezy"},
   {"n": "047", "name": "Squarrel", "element": "fire", "form": "Base", "region": "breezy"},
+  {"n": "047", "name": "Squarrel", "element": "fire", "element2": "wind", "form": "Coastal", "region": "whisperwake"},
   {"n": "047", "name": "Squarrel", "element": "fire", "element2": "dark", "form": "Valley", "region": "whisperwake"},
   {"n": "048", "name": "Squashel", "element": "fire", "form": "Base", "region": "breezy"},
+  {"n": "048", "name": "Squashel", "element": "fire", "element2": "wind", "form": "Coastal", "region": "whisperwake"},
   {"n": "048", "name": "Squashel", "element": "fire", "element2": "dark", "form": "Valley", "region": "whisperwake"},
   {"n": "048", "name": "Squashel", "element": "fire", "form": "Prismana", "umbral": false, "region": "whisperwake"},
   {"n": "049", "name": "Susuta", "element": "water", "form": "Base", "region": "breezy"},
