@@ -4,6 +4,7 @@ The site has no version numbers; changes are grouped by the day they were made.
 
 ### 2026-12-23
 - Added Coastal Squarrel and Coastal Squashel, on Tidehaze Isle. Every other form on the wiki was already listed
+- Character Names: a forced string no longer leaves a capital in the middle of a name, like RamcCree or PartyRagregor
 
 ### 2026-12-19
 - Added Cards: draw from a standard deck, with jokers, copies shuffled together and cards of your own, or from several decks at once, each with its own name, discard pile and back color, its face-up cards washed in that color; deal hands, hide a hand, and move any cards between the table, hands, the discard pile and the deck

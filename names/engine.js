@@ -403,8 +403,10 @@ function slotNames(prepared, { force, avoidCanon = true, want = 1 } = {}) {
   // rather than RaBrook. Only the join is touched: words like McCoy keep the capitals they were written with.
   const lower = s => s.toLowerCase();
   const caseOf = (s, like) => /^\p{Lu}/u.test(like) ? s.charAt(0).toUpperCase() + lower(s.slice(1)) : lower(s);
-  // The string put in front of rest: it takes rest's first capital, if rest had one
-  const joinBefore = (s, rest) => caseOf(s, rest) + lower(rest.charAt(0)) + rest.slice(1);
+  // The string put in front of rest: it takes rest's first capital, if rest had one. A first word
+  // written with a capital inside it (McCree) keeps its own, or it would read mcCree.
+  const joinBefore = (s, rest, first = rest) => caseOf(s, rest)
+    + (/^\p{L}\p{Ll}*\p{Lu}/u.test(first) ? rest : lower(rest.charAt(0)) + rest.slice(1));
   for (let attempt = 0; attempt < want * 120 && results.length < want; attempt++) {
     const stem = stems[attempt % stems.length];
     let name;
@@ -442,14 +444,19 @@ function slotNames(prepared, { force, avoidCanon = true, want = 1 } = {}) {
         const parts = patternParts(pattern), at = where === "start" ? 0 : parts.length - 1;
         if (!has && (where === "start" || where === "end") && /^\{\w+\}$/.test(parts[at])
             && pieces.filter((p, i) => i !== at).join("")) {
-          pieces[at] = caseOf(stem, pieces[at]);
+          // It takes the case of the word it replaces, unless that word sat inside another (HowlingGregor)
+          const inside = at > 0 && /\p{L}$/u.test(pieces.slice(0, at).join(""));
+          pieces[at] = inside ? lower(stem) : caseOf(stem, pieces[at]);
           name = pieces.join("");
         } else if (!has) {
-          if (where === "start") name = joinBefore(stem, name);
+          if (where === "start") name = joinBefore(stem, name, pieces.find(Boolean));
           else if (where === "end") name = name + lower(stem);
           else {
             const seam = 1 + Math.floor(Math.random() * Math.max(1, pieces.length - 1));
-            name = pieces.slice(0, seam).join("") + joinBefore(stem, pieces.slice(seam).join(""));
+            const before = pieces.slice(0, seam).join(""), rest = pieces.slice(seam).join("");
+            // Inside a word the string is lowercase and the next word keeps its case (PartyraGregor);
+            // after a hyphen or space it starts the word (Grim-Rashield)
+            name = before + (/\p{L}$/u.test(before) ? lower(stem) + rest : joinBefore(stem, rest, pieces[seam]));
           }
         }
       }
