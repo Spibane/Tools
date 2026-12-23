@@ -46,7 +46,6 @@ A static site with no build step, framework or server. Each tool is a folder wit
 | Run a session | [Brackets](https://spibane.com/brackets/) | Elimination brackets and round robins |
 | Keep track | [Tasks and Events](https://spibane.com/tasks/) | Checklists that reset, and events that end |
 | Keep track | [Drop Odds](https://spibane.com/odds/) | The chance a drop has dropped by now |
-| Play | [Scoundrel](https://spibane.com/play/scoundrel/) | A solo dungeon crawl with a deck of cards |
 | Games | [Aniimo](https://spibane.com/games/aniimo/) | Collection boxes and checklists |
 | Games | [Dead by Daylight](https://spibane.com/games/dbd/) | Loadout randomizer |
 | Games | [Final Fantasy XIV](https://spibane.com/games/ffxiv/) | Relic checklists and roulette job picker |
@@ -71,7 +70,6 @@ A static site with no build step, framework or server. Each tool is a folder wit
 ├── score/
 ├── brackets/
 ├── names/              # engine.js (the generator) + data/ (one file per game, plus harvested name lists)
-├── play/               # Games to play: scoundrel/ (game.js holds the rules)
 └── games/
     ├── aniimo/         # collection/, checklist/, data/ (forms, spawns, categories)
     ├── dbd/            # loadout/, data/ (loadout.js + update.py)
@@ -90,7 +88,7 @@ python3 -m http.server     # then open http://localhost:8000
 
 ## Tests
 
-`node --test tasks/ brackets/ names/ cards/ play/` checks the Tasks reset times, including the days the clocks change, plays brackets of every size through with random winners, forces strings into names for every race, builds Cards decks, and plays Scoundrel's rules and hundreds of random games. There's no other test suite.
+`node --test tasks/ brackets/ names/ cards/` checks the Tasks reset times, including the days the clocks change, plays brackets of every size through with random winners, forces strings into names for every race, and builds Cards decks. There's no other test suite.
 
 ## Updating Data
 

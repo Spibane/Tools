@@ -1,4 +1,4 @@
-// Playing cards, for the Cards tool and the card games. Pages load it after site.js, with shared/cards.css.
+// Playing cards, for the Cards tool. Pages load it after site.js, with shared/cards.css.
 // A card is kept as its label: "A♠", "10♥", "Joker", or any text for a card of your own.
 const SUITS = ["♠", "♥", "♦", "♣"];
 const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
