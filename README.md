@@ -59,7 +59,8 @@ A static site with no build step, framework or server. Each tool is a folder wit
 .
 ├── index.html          # Hub page: tool list and site-wide backup
 ├── 404.html
-├── shared/             # base.css, site.js, cards.css and cards.js (playing cards), logo and link preview image
+├── policies/           # Privacy, cookies, terms, refunds and credits, linked from every footer. Update it if the site starts loading, storing or crediting something new
+├── shared/             # base.css, site.js, cards.css and cards.js (playing cards), site logo, Spibane logo, home screen icon, link preview image and fonts/ (Chakra Petch and its license)
 ├── tasks/              # Each non-game tool: index.html + style.css
 ├── randomizer/
 ├── odds/

@@ -2,7 +2,17 @@
    and the lime-to-mint gradient as an accent. The gradient is only used for
    decoration or behind black text, never as text on light backgrounds, so all
    text passes WCAG AA contrast (4.5:1+). Projects can link this and add their
-   own styles on top. site.js loads the Chakra Petch font and the favicon. */
+   own styles on top. site.js adds the favicon. */
+
+/* Chakra Petch, hosted here so no visitor's browser has to ask Google for it. Its license, fonts/OFL.txt, has to stay
+   beside the files. Each weight is split by alphabet, so a browser only loads the part a page uses. */
+@font-face { font-family: "Chakra Petch"; font-weight: 400; font-display: swap; src: url("fonts/chakra-petch-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Chakra Petch"; font-weight: 600; font-display: swap; src: url("fonts/chakra-petch-600-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Chakra Petch"; font-weight: 700; font-display: swap; src: url("fonts/chakra-petch-700-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Chakra Petch"; font-weight: 400; font-display: swap; src: url("fonts/chakra-petch-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Chakra Petch"; font-weight: 600; font-display: swap; src: url("fonts/chakra-petch-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Chakra Petch"; font-weight: 700; font-display: swap; src: url("fonts/chakra-petch-700-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 :root {
   --bg: #d8d8d8;
   --surface: #efefef; /* panels and cards */
@@ -258,6 +268,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.55); }
   min-width: 0;
 }
 :where(textarea) { width: 100%; resize: vertical; }
+::placeholder { color: var(--muted); opacity: 1; } /* the browser's own grey is too faint in dark mode */
 /* A label over its box, with an optional hint beside the label. .hint.short flags a hint that says something's missing. */
 .field { display: grid; gap: 4px; font-weight: 600; margin-bottom: 10px; }
 .field .hint { font-weight: 400; margin: 0; }
@@ -440,12 +451,16 @@ body.full-open { overflow: hidden; }
 .site-footer a { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
 .site-footer img { width: 32px; height: 32px; }
 .site-footer .muted { margin: 0 0 0 auto; }
+.site-footer .muted a { display: inline; }
+.site-footer .muted img { width: 22px; height: 22px; margin-right: 6px; vertical-align: middle; }
 .theme-toggle { padding: 3px 12px; }
-/* To the top (site.js): a square outlined button in the bottom corner, shown once the page is scrolled down */
+/* To the top (site.js): a square outlined button in the bottom corner, shown once the page is scrolled down.
+   Sticky, so at the end of the page it rests above the footer instead of covering the theme switch. */
 .to-top {
-  position: fixed;
-  right: calc(28px + env(safe-area-inset-right, 0px)); /* inside main's 18px side padding, so it never sticks out past the panels */
+  position: sticky;
+  display: block;
   bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  margin: -58px calc(28px + env(safe-area-inset-right, 0px)) 12px auto; /* right: inside main's 18px side padding, so it never sticks out past the panels. top: cancels its height and bottom margin, so it takes up no room */
   z-index: 40;
   width: 46px;
   height: 46px;

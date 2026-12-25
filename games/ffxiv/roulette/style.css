@@ -32,7 +32,7 @@
 /* Done today: a gradient bar down the side, the job faded, and a filled Done button */
 .result.done{background:var(--surface);padding-left:18px}
 .result.done::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--brand-v)}
-.result.done .r-name,.result.done .r-pick{opacity:.6}
+.result.done .r-name,.result.done .r-pick{opacity:.75} /* the faintest that keeps 4.5:1 on every role tag */
 .result.done .r-name{text-decoration:line-through;text-decoration-thickness:2px}
 /* Role tags in the game's colours */
 .role-tank{background:#8ab4ff}

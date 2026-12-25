@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-120 -120 1440 1440">
+    <!-- Home screen icon. Keep the width and height: without them iOS ignores the file and shows a letter instead. -->
+    <defs>
+        <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="288" y1="420" x2="912" y2="780">
+            <stop offset="0" stop-color="#c9fd4e"/>
+            <stop offset="1" stop-color="#15f5c5"/>
+        </linearGradient>
+    </defs>
+    <rect x="-120" y="-120" width="1440" height="1440" fill="#121212"/>
+    <path d="M106.4,515.7L262.3,605.7L262.3,795L600,990L937.7,795L937.7,691.2L1093.6,781.2L1093.6,885L600,1170L106.4,885ZM106.4,418.7L106.4,315L600,30L1093.6,315L1093.6,628.0L937.7,538.0L937.7,405L600,210L262.3,405L262.3,508.7Z" fill="#d8d8d8"/>
+    <path d="M1093.6,885L955.1,965L773.2,860L600,960L288.2,780L288.2,570L574,735L703.9,660L703.9,510L418.1,345L600,240L911.8,420L911.8,620L1093.6,725Z" fill="#121212" stroke="#121212" stroke-width="52" stroke-linejoin="miter"/>
+    <path d="M1093.6,885L955.1,965L773.2,860L600,960L288.2,780L288.2,570L574,735L703.9,660L703.9,510L418.1,345L600,240L911.8,420L911.8,620L1093.6,725Z" fill="url(#g)"/>
+</svg>
