@@ -440,12 +440,16 @@ body.full-open { overflow: hidden; }
 .site-footer a { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
 .site-footer img { width: 32px; height: 32px; }
 .site-footer .muted { margin: 0 0 0 auto; }
+.site-footer .muted a { display: inline; }
+.site-footer .muted img { width: 22px; height: 22px; margin-right: 6px; vertical-align: middle; }
 .theme-toggle { padding: 3px 12px; }
-/* To the top (site.js): a square outlined button in the bottom corner, shown once the page is scrolled down */
+/* To the top (site.js): a square outlined button in the bottom corner, shown once the page is scrolled down.
+   Sticky, so at the end of the page it rests above the footer instead of covering the theme switch. */
 .to-top {
-  position: fixed;
-  right: calc(28px + env(safe-area-inset-right, 0px)); /* inside main's 18px side padding, so it never sticks out past the panels */
+  position: sticky;
+  display: block;
   bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  margin: -58px calc(28px + env(safe-area-inset-right, 0px)) 12px auto; /* right: inside main's 18px side padding, so it never sticks out past the panels. top: cancels its height and bottom margin, so it takes up no room */
   z-index: 40;
   width: 46px;
   height: 46px;

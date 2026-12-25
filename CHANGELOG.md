@@ -2,6 +2,11 @@
 
 The site has no version numbers; changes are grouped by the day they were made.
 
+### 2026-12-24
+- The site has its own logo, a wrench drawn in the style of the Spibane S. It shows on every page, in the browser tab and in link previews. The S now sits beside Spibane in the footer
+- Adding the site to an iPad or iPhone home screen uses the logo as its icon, on iPadOS and iOS 26 or later
+- The button that goes back to the top no longer covers the light and dark switch at the end of a page
+
 ### 2026-12-23
 - Added Coastal Squarrel and Coastal Squashel, on Tidehaze Isle. Every other form on the wiki was already listed
 - Character Names: a forced string no longer leaves a capital in the middle of a name, like RamcCree or PartyRagregor

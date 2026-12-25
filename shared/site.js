@@ -294,15 +294,16 @@ function backups({ what, keys, file, renamed = {}, legacy, merge, title, intro, 
 
 (() => {
   const SITE_NAME = "Spibane's Tools for Everything";
-  const CREDIT = 'Made by <a href="https://github.com/Spibane">Spibane</a> · <a href="https://ko-fi.com/spibane">Ko-fi</a>';
   const FONT = "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap";
 
   const script = document.currentScript;
   const root = SITE_ROOT;
+  const CREDIT = `Made by <a href="https://github.com/Spibane"><img src="${root}shared/spibane.svg" alt="" width="22" height="22">Spibane</a> · <a href="https://ko-fi.com/spibane">Ko-fi</a>`;
 
-  // Favicon and font, added to <head> while it's still loading
+  // Favicon, home screen icon (iPadOS only takes an SVG from a manifest) and font, added to <head> while it's still loading
   document.head.insertAdjacentHTML("beforeend",
     `<link rel="icon" href="${root}shared/logo.svg" type="image/svg+xml">` +
+    `<link rel="manifest" href="${root}shared/site.webmanifest">` +
     `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
     `<link rel="stylesheet" href="${FONT}">`);
 
@@ -454,7 +455,7 @@ function backups({ what, keys, file, renamed = {}, legacy, merge, title, intro, 
     const shown = () => top.classList.toggle("shown", scrollY > 200);
     addEventListener("scroll", shown, { passive: true });
     shown();
-    document.body.append(top);
+    footer.before(top);
 
     // Settings sections start closed, then stay how you left them on each page
     document.querySelectorAll("details.settings").forEach((d, i) => {
