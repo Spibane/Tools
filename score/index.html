@@ -13,6 +13,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../shared/base.css">
 <script src="../shared/site.js"></script>
+<script src="icons.js"></script>
+<script src="state.js"></script>
 <link rel="stylesheet" href="style.css"></head><body><main>
 <a class="back" href="../">Back to All Tools</a>
 <h1>Score Pad</h1>
@@ -50,6 +52,17 @@
 </div>
 <p class="hint" id="min-hint">Leave minutes empty to count up. Each player: a clock per player, passed on with Next turn or by tapping a clock.</p>
 </fieldset>
+<fieldset>
+<legend>Counters</legend>
+<p class="hint">Things each player keeps count of beside their score, like gold or wood. Step is how much − and + change it by. A new one gets an icon to suit its name; press it to change the icon or color.</p>
+<ol class="counters" id="counters"></ol>
+<form class="form-row" id="add-counter" autocomplete="off">
+<label class="field grow">Name <input type="text" id="counter-name"></label>
+<label class="field">Start at <input type="number" id="counter-start" class="num" value="0"></label>
+<label class="field">Step <input type="number" id="counter-step" class="num" min="0" step="any" value="1"></label>
+<button type="submit">Add counter</button>
+</form>
+</fieldset>
 </details>
 <section class="history" aria-labelledby="history-h">
 <div class="history-head"><h2 id="history-h">History</h2><button type="button" id="history-clear">Clear history</button></div>
@@ -57,37 +70,31 @@
 </section>
 </main>
 <script>
-const STEPS=[1,2,5,10,25,50,100];
-// Saved data. players: {id, name, score, time (ms on their clock), color ('#rrggbb')}. start: the score players start at. step: what - and + change.
-// history: newest first, {id (player), delta, to (the score after), at (ms timestamp)}; quick taps on one player merge.
-// timer: {mode ('off', 'turn' or 'shared'), minutes (counts down from this, or null to count up), running, since (ms timestamp
-// the clock last started), used (ms on the shared clock), turn (whose clock runs in 'turn' mode), done (clocks that ran out)}.
-let state=Object.assign({players:[],start:0,step:1,history:[],timer:{}},store.load('score'));
-// Ids go into the page's markup, so ones that don't look like ours (from a backup someone else made) are replaced
-state.players.forEach(p=>{if(!okId(p.id))p.id=uid();});
-state.timer=Object.assign({mode:'off',minutes:null,running:false,since:0,used:0,turn:null,done:[]},state.timer);
-if(!state.players.length)state.players=[1,2].map(i=>({id:uid(),name:'Player '+i,score:0,time:0,color:PALETTE[i-1]}));
-// Colors used to be a place in PALETTE
-state.players.forEach((p,i)=>{p.color=typeof p.color==='number'&&PALETTE[p.color]||hexColor(p.color)||PALETTE[i%PALETTE.length];});
+let state=cleanState(store.load('score')); // state.js says what's in it
 const save=()=>store.save('score',state);
 const T=state.timer;
 const byId=id=>state.players.find(p=>p.id===id);
 const nm=p=>p?p.name||'Unnamed':'Removed';
-const num=x=>Math.round(x*100)/100;
 const hue=p=>p?'--pc:'+p.color+';--pc-ink:'+inkOn(p.color):'';
+const counter=id=>state.counters.find(c=>c.id===id);
+const cicon=c=>c.icon?iconSvg(c.icon,c.color):'';
+const cname=c=>c.name||'Counter '+(state.counters.indexOf(c)+1);
 
-// Scores
-function change(p,d,set){
-  const was=p.score;p.score=num(set?d:p.score+d);d=num(p.score-was);
+// Scores and counters. c is the counter's id, or nothing for the score.
+const valueOf=(p,c)=>c?p.counts[c]??counter(c).start:p.score;
+// A count back at its start is dropped, so it follows the start again if that's edited
+const setValue=(p,c,v)=>{if(!c)p.score=v;else if(v===counter(c).start)delete p.counts[c];else p.counts[c]=v;};
+function change(p,c,d,set){
+  const was=valueOf(p,c),to=num(set?d:was+d);setValue(p,c,to);d=num(to-was);
   const h=state.history[0],now=Date.now();
-  if(h&&!set&&!h.set&&h.id===p.id&&now-h.at<3000){h.delta=num(h.delta+d);h.to=p.score;h.at=now;if(!h.delta)state.history.shift();}
-  else if(d)state.history.unshift({id:p.id,delta:d,to:p.score,at:now,set:!!set});
+  if(h&&!set&&!h.set&&h.id===p.id&&h.c===c&&now-h.at<3000){h.delta=num(h.delta+d);h.to=to;h.at=now;if(!h.delta)state.history.shift();}
+  else if(d)state.history.unshift({id:p.id,c,delta:d,to,at:now,set:!!set});
   state.history.length=Math.min(state.history.length,200);
   save();render();
 }
 $('undo').addEventListener('click',()=>{
   const h=state.history.shift();if(!h)return;
-  const p=byId(h.id);if(p)p.score=num(p.score-h.delta);
+  const p=byId(h.id);if(p)setValue(p,h.c,num(valueOf(p,h.c)-h.delta));
   save();render();
 });
 
@@ -155,11 +162,19 @@ function tick(){
 setInterval(()=>{if(T.running)tick();},250);
 
 // The pad. Columns are picked so each player's area is as big as it can be, leaning a little towards wide areas.
+// Counters need room, so with any on, an area has a least height (need). Columns that keep to it within the usual height win,
+// then ones that go over it least, and the pad grows to fit, or scrolls in full screen.
 function layout(){
-  const g=$('grid'),n=state.players.length;if(!n)return;
-  const W=g.clientWidth,H=g.clientHeight;let best=1,top=0;
-  for(let c=1;c<=n;c++){const s=Math.min(W/c,H/Math.ceil(n/c)*1.3);if(s>top+1){top=s;best=c;}}
-  g.style.setProperty('--cols',best);g.style.setProperty('--rows',Math.ceil(n/best));
+  const g=$('grid'),n=state.players.length,k=state.counters.length;if(!n)return;
+  const W=g.clientWidth,H=k&&!$('pad').classList.contains('full')?Math.min(Math.max(innerHeight*.62,260),560):g.clientHeight;
+  const need=c=>k?145+42*Math.ceil(k/Math.max(1,Math.floor(W/c/160))):0;
+  let best=1,top=-Infinity;
+  for(let c=1;c<=n;c++){
+    if(k&&c>1&&W/c<140)break;
+    const rows=Math.ceil(n/c),over=need(c)*rows-H,s=k&&over>0?-over:Math.min(W/c,H/rows*1.3);
+    if(s>top+1){top=s;best=c;}
+  }
+  g.style.setProperty('--cols',best);g.style.setProperty('--rows',Math.ceil(n/best));g.style.setProperty('--need',need(best)+'px');
 }
 new ResizeObserver(layout).observe($('grid'));
 
@@ -172,9 +187,14 @@ function renderPad(){
       (turn?'<button type="button" class="p-clock" aria-label="'+esc(who+'’s clock. Make it their turn')+'"'+(now?' aria-current="true"':'')+'></button>':'')+'</div>'+
       '<button type="button" class="p-score" aria-label="'+esc(who+', '+p.score+'. Type an amount')+'">'+p.score+'</button>'+
       '<div class="p-buttons"><button type="button" data-d="-1" aria-label="'+esc('Take '+s+' from '+who)+'">−'+s+'</button>'+
-      '<button type="button" data-d="1" aria-label="'+esc('Give '+who+' '+s)+'">+'+s+'</button></div></div>';
+      '<button type="button" data-d="1" aria-label="'+esc('Give '+who+' '+s)+'">+'+s+'</button></div>'+
+      (state.counters.length?'<div class="counts">'+state.counters.map(c=>{
+        const name=cname(c),v=valueOf(p,c.id),n=c.step===1?'':c.step,b=(d,sign,label)=>'<button type="button" data-c="'+c.id+'" data-d="'+d+'" aria-label="'+esc(label)+'">'+sign+'</button>';
+        return '<div class="count">'+b(-1,'−'+n,'Take '+c.step+' '+name+' from '+who)+'<button type="button" class="c-value" data-c="'+c.id+'" aria-label="'+esc(who+', '+v+' '+name+'. Type an amount')+'"><span class="c-n">'+cicon(c)+'<b>'+v+'</b></span><span class="c-name">'+esc(name)+'</span></button>'+
+          b(1,'+'+n,'Give '+who+' '+c.step+' '+name)+'</div>';
+      }).join('')+'</div>':'')+'</div>';
   }).join(''):'<p class="muted">Add players below.</p>';
-  $('grid').classList.toggle('turns',turn&&!!byId(T.turn));
+  $('grid').classList.toggle('turns',turn&&!!byId(T.turn));$('grid').classList.toggle('counting',!!state.counters.length);
   $('clock').hidden=T.mode!=='shared';
   $('go').hidden=$('t-reset').hidden=T.mode==='off';
   $('next').hidden=!turn;$('next').disabled=!state.players.length;
@@ -193,7 +213,7 @@ function renderPlayers(){
 }
 function renderHistory(){
   $('history').innerHTML=state.history.length?state.history.map(h=>'<li style="'+hue(byId(h.id))+'"><b>'+esc(nm(byId(h.id)))+'</b> '+
-    (h.set?'set to':(h.delta>0?'+':'−')+Math.abs(h.delta))+' <span class="muted">'+(h.set?'':'→ ')+h.to+'</span></li>').join(''):
+    (h.c?cicon(counter(h.c))+esc(cname(counter(h.c)))+' ':'')+(h.set?'set to':(h.delta>0?'+':'−')+Math.abs(h.delta))+' <span class="muted">'+(h.set?'':'→ ')+h.to+'</span></li>').join(''):
     '<li class="muted">Nothing yet.</li>';
   $('history-clear').disabled=!state.history.length;
 }
@@ -206,14 +226,15 @@ function render(){renderPad();renderHistory();$('step').value=state.step;$('mode
 $('grid').addEventListener('click',async e=>{
   const cell=e.target.closest('.p');if(!cell)return;
   const p=byId(cell.dataset.id),b=e.target.closest('button');if(!b)return;
-  if(b.dataset.d)change(p,+b.dataset.d*state.step);
+  const c=b.dataset.c;
+  if(b.dataset.d)change(p,c,+b.dataset.d*(c?counter(c).step:state.step));
   else if(b.classList.contains('p-clock'))setTurn(p.id);
-  else if(b.classList.contains('p-score')){
-    const v=await ask('Add to '+nm(p)+'’s score. Use - to take away, or = to set it, like =20.',{input:'',confirm:'OK'});
+  else{
+    const v=await ask('Add to '+nm(p)+'’s '+(c?cname(counter(c)):'score')+'. Use - to take away, or = to set it, like =20.',{input:'',confirm:'OK'});
     const m=v!=null&&v.trim().replace(/,/g,'').match(/^(=)?\s*([+-]?\d*\.?\d+)$/);
-    if(m)change(p,+m[2],!!m[1]);
+    if(m)change(p,c,+m[2],!!m[1]);
   }
-  const again=$('grid').querySelector('[data-id="'+p.id+'"] '+(b.dataset.d?'[data-d="'+b.dataset.d+'"]':'.'+b.className.split(' ')[0]));
+  const again=$('grid').querySelector('[data-id="'+p.id+'"] '+(c?'[data-c="'+c+'"]':'')+(b.dataset.d?'[data-d="'+b.dataset.d+'"]':'.'+b.className.split(' ')[0]));
   if(again)again.focus();
 });
 $('step').innerHTML=STEPS.map(s=>'<option value="'+s+'">'+s+'</option>').join('');
@@ -242,18 +263,79 @@ $('players').addEventListener('click',async e=>{
 $('add').addEventListener('submit',e=>{
   e.preventDefault();
   const name=$('add-name').value.trim();if(!name){$('add-name').focus();return;}
-  state.players.push({id:uid(),name,score:state.start,time:0,color:freeColor(state.players)});
+  state.players.push({id:uid(),name,score:state.start,counts:{},time:0,color:freeColor(state.players)});
   $('add-name').value='';save();render();renderPlayers();
 });
 $('start').addEventListener('change',e=>{state.start=num(+e.target.value||0);e.target.value=state.start;save();});
 $('reset').addEventListener('click',async()=>{
-  if(!await ask('Reset every score to '+state.start+'? The history will be cleared.',{confirm:'Reset'}))return;
-  state.players.forEach(p=>p.score=state.start);state.history=[];save();render();
+  if(!await ask('Reset every score to '+state.start+(state.counters.length?', and the counters to their starts':'')+'? The history will be cleared.',{confirm:'Reset'}))return;
+  state.players.forEach(p=>{p.score=state.start;p.counts={};});state.history=[];save();render();
 });
+
+// Counters, in Settings. Typing in a box saves without redrawing the list, so it keeps focus.
+function renderCounters(){
+  const last=state.counters.length-1;
+  $('counters').innerHTML=state.counters.map((c,i)=>{const n=cname(c),b=(act,label,text,off)=>'<button type="button" data-act="'+act+'" aria-label="'+esc(label)+'"'+(off?' disabled':'')+'>'+text+'</button>';
+    return '<li data-id="'+c.id+'"><div class="c-row"><button type="button" class="c-icon" data-act="icon" aria-label="'+esc('Change the icon and color of '+n)+'" title="Change icon and color">'+(cicon(c)||'…')+'</button>'+
+      '<input type="text" class="pl-name" data-f="name" value="'+esc(c.name)+'" aria-label="Counter name" autocomplete="off">'+
+      b('up','Move '+n+' up','↑',!i)+b('down','Move '+n+' down','↓',i===last)+b('del','Remove '+n,'×')+'</div>'+
+      '<div class="c-row"><label>Start at <input type="number" data-f="start" class="num" step="any" value="'+c.start+'"></label>'+
+      '<label>Step <input type="number" data-f="step" class="num" min="0" step="any" value="'+c.step+'"></label></div></li>';}).join('');
+}
+$('counters').addEventListener('input',e=>{
+  const c=counter(e.target.closest('li').dataset.id),f=e.target.dataset.f,v=e.target.value;
+  c[f]=f==='name'?v:f==='step'?stepOf(v):num(v);
+  save();render();
+});
+// Once done typing, a number box shows the number it was taken as, like 1 for an empty step
+$('counters').addEventListener('change',e=>{const f=e.target.dataset.f;if(f!=='name')e.target.value=counter(e.target.closest('li').dataset.id)[f];});
+$('counters').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const id=b.closest('li').dataset.id,a=b.dataset.act,c=counter(id),i=state.counters.indexOf(c);
+  if(a==='icon'){const v=await pickIcon(c);if(v)Object.assign(c,v);}
+  else if(a==='del'){
+    if(state.players.some(p=>c.id in p.counts)&&!await ask('Remove '+cname(c)+'? Everyone’s count goes too.',{confirm:'Remove'}))return;
+    state.counters.splice(i,1);state.history=state.history.filter(h=>h.c!==c.id);
+    state.players.forEach(p=>delete p.counts[c.id]);
+  }else{const j=i+(a==='up'?-1:1);[state.counters[i],state.counters[j]]=[state.counters[j],state.counters[i]];}
+  save();render();renderCounters();
+  // Keep focus on the button that was pressed. At the end of the list it's disabled, so the other arrow takes it.
+  const at=x=>$('counters').querySelector('[data-id="'+id+'"] [data-act="'+x+'"]:not(:disabled)');
+  (at(a)||at(a==='up'?'down':'up')||$('counter-name')).focus();
+});
+$('add-counter').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('counter-name').value.trim();$('counter-name').focus();if(!name)return;
+  const icon=guessIcon(name);
+  state.counters.push({id:uid(),name,start:num($('counter-start').value),step:stepOf($('counter-step').value),icon,color:ICONS[icon][1]});
+  $('counter-name').value='';$('counter-start').value=0;$('counter-step').value=1;save();render();renderCounters();
+});
+// Asks for a counter's icon and color in a dialog, with the icons drawn in the color as it's picked.
+// Resolves with {icon, color}, or null when cancelled.
+function pickIcon(c){
+  return new Promise(done=>{
+    const d=document.createElement('dialog'),label='Icon and color for '+cname(c);
+    const opt=(id,title,html)=>'<label class="sw" title="'+title+'"><input type="radio" name="icon" value="'+id+'" aria-label="'+title+'"'+(c.icon===id?' checked':'')+'><span>'+html+'</span></label>';
+    d.className='color-dialog';d.setAttribute('aria-label',label);
+    d.innerHTML='<form method="dialog"><fieldset class="color-field"><legend>'+esc(label)+'</legend><div class="swatches icons">'+opt('','No icon','–')+
+      Object.keys(ICONS).map(id=>opt(id,ICONS[id][0],iconSvg(id))).join('')+'</div></fieldset>'+colorField('color',c.color)+
+      '<div class="button-row"><button value="ok" class="primary">Done</button><button value="" formnovalidate>Cancel</button></div></form>';
+    const field=d.querySelectorAll('.color-field')[1],icons=d.querySelector('.icons');
+    const tint=()=>{const v=colorFieldValue(field);icons.style.cssText='--ic:'+v+';--ic-ink:'+inkOn(v);};
+    // On the document, after site.js has put a typed or picked color into the field
+    document.addEventListener('input',tint);tint();
+    d.addEventListener('close',()=>{
+      document.removeEventListener('input',tint);
+      done(d.returnValue==='ok'?{icon:d.querySelector('[name=icon]:checked').value,color:colorFieldValue(field)}:null);d.remove();
+    });
+    document.body.append(d);d.showModal();
+    d.querySelector('[name=icon]:checked').focus();
+  });
+}
 
 // Full screen: the pad covers the page, and its areas are laid out again to fit
 fullScreen($('pad'),$('full'),layout);
 
-render();renderPlayers();
+render();renderPlayers();renderCounters();
 backups({what:'scores',keys:['score'],file:'score-pad.json'});
 </script></body></html>

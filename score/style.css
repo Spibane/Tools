@@ -21,6 +21,8 @@
 .p.now>.p-score{border:2px solid #121212;border-width:0 2px}
 .p.now>.p-buttons{border:2px solid #121212;border-top:0;background:#121212}
 .p-turn{margin-right:auto;font-size:clamp(.65rem,4.5cqmin,.9rem);font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:0 6px;background:#121212;color:var(--lime)}
+/* A narrow area has no room for the tag and the name; the frame and the black clock still show whose turn it is */
+@container (max-width:170px){.p-turn{display:none}}
 .grid.turns .p:not(.now)>.p-head,.grid.turns .p:not(.now)>.p-score{opacity:.75}
 /* The name sits on a band of the player's color (--pc), with black or white text (--pc-ink) and a black line under it, like role tags */
 .p-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;min-width:0;background:var(--pc);color:var(--pc-ink);border-bottom:2px solid #121212}
@@ -35,15 +37,60 @@
 .p-buttons button{font-size:clamp(1rem,9cqmin,2.2rem);border-width:2px 0 0}
 .p-buttons button+button{border-left-width:2px}
 
+/* Counters, under the score buttons: take one, the count and its name, give one. layout() sets --need, the least height
+   an area takes to show them all, and the pad grows past its usual height when it has to. */
+.grid.counting{grid-template-rows:repeat(var(--rows,1),minmax(var(--need),1fr));height:max(clamp(260px,62svh,560px),calc(var(--rows)*(var(--need) + 10px)))}
+.counting .p,.counting .p.now{grid-template-rows:auto minmax(0,1fr) auto auto}
+.counting .p-score{font-size:clamp(1.6rem,20cqmin,7rem)}
+.counting .p-buttons{height:clamp(38px,14cqh,80px)}
+.counting .p-buttons button{padding-block:0;line-height:1}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));border-top:2px solid var(--rim);font-size:clamp(1rem,4cqmin,1.4rem);overflow:hidden}
+/* Lines between counters are each one's top and left edge, pulled out by their width so the outer ones are clipped away */
+.count{container-type:inline-size;display:grid;grid-template-columns:auto minmax(0,1fr) auto;height:40px;border:solid var(--rim);border-width:1px 0 0 1px;margin:-1px 0 0 -1px}
+.count button{border:0;padding:0;border-radius:0;font-size:1em}
+/* Inside the button: the counters beside and below would paint over a ring around it */
+.count button:focus-visible{outline-width:2px;outline-offset:-2px;box-shadow:inset 0 0 0 3px var(--focus-inner)}
+.count button[data-d]{min-width:36px;padding:0 4px;font-size:max(1rem,.85em);font-variant-numeric:tabular-nums}
+.count .c-value{display:flex;align-items:center;justify-content:center;gap:.3em;min-width:0;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}
+.c-n{display:flex;align-items:center;gap:.3em}
+.c-name{font-size:.8em;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Where a counter is narrow, its name goes under the number instead of being cut to a letter or two */
+@container (max-width:230px){
+.count .c-value{flex-direction:column;gap:3px;line-height:1.1}
+.c-name{font-size:.75rem}
+}
+/* An icon (iconSvg in icons.js): the counter's color fills it inside an outline of the page's ink, so any color shows on either
+   theme, and it can't be taken for a player's band of color */
+.ic{flex:none;width:1.15em;height:1.15em;overflow:visible;vertical-align:-.2em;fill:var(--ic);stroke:var(--ink);stroke-width:2}
+.ic-d{fill:none;stroke:var(--ic-ink)}
+.h-list .ic{margin-right:.3em}
+.p.now>.counts{border:2px solid #121212;border-top:0}
+
 /* Full screen: the pad covers the whole page */
 .pad.full{padding:0 max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 .pad.full::before{margin:0 calc(-1*max(8px,env(safe-area-inset-left))) 8px;margin-top:env(safe-area-inset-top)}
 .pad.full .grid{flex:1;height:auto;min-height:0}
+.pad.full .grid.counting{overflow-y:auto}
 
 /* Players. The list comes from shared/base.css. */
 .num{width:5.5em}
 
+/* The list of counters, in Settings */
+.counters{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.counters:empty{display:none}
+.counters li{display:flex;flex-wrap:wrap;gap:4px 14px;min-width:0}
+.c-row{display:flex;align-items:center;gap:4px}
+.c-row:first-child{flex:1 1 280px;min-width:0}
+.c-row+.c-row{gap:14px}
+.counters label{display:flex;align-items:center;gap:6px;font-size:.9rem;font-weight:600}
+.counters button{padding:2px 10px}
+.counters .c-icon{display:grid;place-items:center;flex:none;width:40px;padding:0;font-size:1.2rem}
+/* The icons to choose from */
+.icons{gap:6px;font-size:1.25rem}
+.icons .sw span{background:var(--tile)}
+.icons .sw input:checked+span::after{content:none}
+
 /* History */
 .h-list{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:320px;overflow-y:auto}
 .h-list li{background:var(--surface);border:2px solid var(--rim);border-left:8px solid var(--pc,var(--rim));padding:3px 10px;font-variant-numeric:tabular-nums}
-@media print{.bar,.p-buttons,form{display:none}}
+@media print{.bar,.p-buttons,.count button:not(.c-value),form{display:none}}

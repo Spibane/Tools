@@ -6,6 +6,8 @@ The site has no version numbers; changes are grouped by the day they were made.
 - Added Teams and Roles. Teams splits a list of names at random, by number of teams or players on each, with team names and colors, captains, and swaps. Roles deals secret roles by passing one phone around, and can tell a role who else to know about, like Werewolves knowing each other
 - Added a Game Picker: picks what to play from your own games by players, time, tags and when you last played them. Add games one at a time, paste a list, or load a BoardGameGeek collection file
 - Added a Score Sheet: a grid of players against rounds or categories that adds itself up and shows each player's place, with a setting for games where the lowest total wins. Players have colors, players and rows can be reordered, Undo takes back any change, and full screen keeps the names and totals in view
+- Score Pad can keep count of other things beside each player's score, like gold or wood. Add them under Counters in Settings, each with its own icon, icon color, starting number and step, in any order. A new one gets an icon to suit its name, like a coin for gold. Undo and the history cover them too
+- Score Pad: loading a backup file someone has tampered with can no longer run code in the page
 - Adding the site to an iPhone or iPad home screen no longer sometimes shows a plain letter instead of the logo
 
 ### 2026-12-24
