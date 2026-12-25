@@ -2,6 +2,9 @@
 
 The site has no version numbers; changes are grouped by the day they were made.
 
+### 2026-12-25
+- Adding the site to an iPhone or iPad home screen no longer sometimes shows a plain letter instead of the logo
+
 ### 2026-12-24
 - The site has its own logo, a wrench drawn in the style of the Spibane S. It shows on every page, in the browser tab and in link previews. The S now sits beside Spibane in the footer
 - Adding the site to an iPad or iPhone home screen uses the logo as its icon, on iPadOS and iOS 26 or later
