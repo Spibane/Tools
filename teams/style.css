@@ -1,0 +1,56 @@
+/* Teams and Roles. Buttons, panels, fields, pills, result rows and full screen come from shared/base.css.
+   Loaded after shared/base.css. */
+
+.modes{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.split{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600}
+.split input{width:4em}
+#status{margin-bottom:10px}
+
+/* Teams: a tile each, with its name on a band of its color (--pc) in black or white text (--pc-ink) */
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;align-items:start}
+.team{background:var(--tile);border:var(--rim-2) solid var(--rim)}
+.t-head{display:flex;align-items:center;gap:8px;padding:5px 8px;background:var(--pc);color:var(--pc-ink);border-bottom:var(--rim-2) solid #121212;font-weight:700}
+.t-head h2{flex:1;min-width:0;font-size:1.1rem}
+.t-head button{color:var(--pc-ink);background:none;border-color:currentColor}
+.t-head button:hover{background:var(--pc-ink);color:var(--pc);border-color:var(--pc-ink)}
+/* A team's name renames it when pressed, so it reads as the heading it is until hovered */
+.t-head .t-name{max-width:100%;padding:0 2px;border:0;font:inherit;text-align:left;overflow-wrap:anywhere}
+.t-head .t-name:hover{background:none;color:var(--pc-ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.t-color{flex:none;font-size:.75rem;padding:1px 7px}
+.team ul{list-style:none;margin:0;padding:0}
+.team li+li{border-top:var(--rim-1) solid var(--rim)}
+.t-player{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:38px;border:0;font-size:1rem;text-align:left;overflow-wrap:anywhere}
+.t-player[aria-pressed="true"]{background:var(--ink);color:var(--tile)}
+.panel.full .t-player{font-size:1.25rem}
+
+/* Roles going round: one thing at a time, centered. It keeps its height, so the button stays put between players. */
+.pass{display:grid;justify-items:center;align-content:center;gap:14px;min-height:320px;padding:12px;background:var(--tile);border:var(--rim-2) solid var(--rim);text-align:center}
+.pass p{margin:0 0 6px;overflow-wrap:anywhere}
+#card{display:grid;align-content:center;min-height:190px}
+.p-big{font-size:clamp(1.8rem,7vw,3rem);font-weight:700;line-height:1.15}
+.p-big b{background:var(--brand);color:#121212;padding:0 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.p-count{font-size:.9rem}
+.p-names{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.p-all{width:min(100%,440px);text-align:left}
+
+/* Full screen: what's on show takes the room left under the buttons */
+.panel.full{padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.panel.full::before{margin-top:env(safe-area-inset-top)}
+.panel.full #view{flex:1;min-height:0;overflow:auto}
+.panel.full .pass{min-height:100%}
+
+/* The role list: name, how many, then its note and who it knows about folded away */
+.r-list{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px} /* minmax: lets the name box shrink on phones */
+.r-list:empty{display:none}
+.r-list li{background:var(--surface);border:var(--rim-2) solid var(--rim);padding:8px 10px}
+.r-row{display:flex;align-items:center;gap:4px}
+.r-title{flex:1;font-weight:600}
+.r-row button{padding:2px 10px}
+.r-row output{min-width:1.8em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.r-row [data-del]{margin-left:6px}
+.r-list summary{display:flex;align-items:center;gap:4px;width:max-content;max-width:100%;padding:4px 0;margin-top:2px;font-size:.9rem;color:var(--muted)}
+.r-list summary:hover{color:var(--ink);text-decoration:underline}
+.r-list details[open] summary{margin-bottom:4px}
+.r-list .pill-group{margin:0}
+#role-list .form-row{margin-bottom:0}
+@media print{.roll-head,.opts,#status,.button-row,.t-color,fieldset,.saves{display:none}}
