@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-120 -120 1440 1440">
-    <!-- Home screen icon. Keep the width and height: without them iOS ignores the file and shows a letter instead. -->
+    <!-- Home screen icon. Keep the width and height: without them iOS ignores the file and shows a letter instead. icon.png is this file at 180x180: redo it after any change here. -->
     <defs>
         <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="288" y1="420" x2="912" y2="780">
             <stop offset="0" stop-color="#c9fd4e"/>

@@ -301,9 +301,10 @@ function backups({ what, keys, file, renamed = {}, legacy, merge, title, intro, 
   const root = SITE_ROOT;
   const CREDIT = `Made by <a href="https://github.com/Spibane"><img src="${root}shared/spibane.svg" alt="" width="22" height="22">Spibane</a> · <a href="https://ko-fi.com/spibane">Ko-fi</a>`;
 
-  // Favicon and home screen icon (iPadOS only takes an SVG from a manifest), added to <head> while it's still loading
+  // Favicon and home screen icon (a PNG, as iOS often fails to draw the SVG in the manifest on a first visit), added to <head> while it's still loading
   document.head.insertAdjacentHTML("beforeend",
     `<link rel="icon" href="${root}shared/logo.svg" type="image/svg+xml">` +
+    `<link rel="apple-touch-icon" href="${root}shared/icon.png">` +
     `<link rel="manifest" href="${root}shared/site.webmanifest">`);
 
   // Theme: a saved choice wins, otherwise the page follows the device setting.
