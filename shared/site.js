@@ -297,7 +297,7 @@ function backups({ what, keys, file, renamed = {}, legacy, merge, title, intro, 
 }
 
 (() => {
-  const SITE_NAME = "Spibane's Tools for Everything";
+  const SITE_NAME = "Spibane's Tools for Games";
 
   const script = document.currentScript;
   const root = SITE_ROOT;
@@ -368,9 +368,9 @@ function backups({ what, keys, file, renamed = {}, legacy, merge, title, intro, 
                         ["picker/", "Game Picker"], ["names/", "Character Names", "Beta"]]],
     ["Run a session", [["turns/", "Turn Tracker"], ["score/", "Score Pad"], ["sheet/", "Score Sheet"], ["brackets/", "Brackets"]]],
     ["Keep track", [["tasks/", "Tasks and Events"], ["odds/", "Drop Odds"]]],
-    ["Games", [["games/aniimo/", "Aniimo"], ["games/dbd/", "Dead by Daylight"],
-               ["games/ffxiv/", "Final Fantasy XIV"], ["games/marvel-rivals/", "Marvel Rivals"],
-               ["games/outlast-trials/", "The Outlast Trials"]]],
+    ["Specific games", [["games/aniimo/", "Aniimo"], ["games/dbd/", "Dead by Daylight"],
+                        ["games/ffxiv/", "Final Fantasy XIV"], ["games/marvel-rivals/", "Marvel Rivals"],
+                        ["games/outlast-trials/", "The Outlast Trials"]]],
   ];
 
   // The breadcrumb bar: where you are, and a way to any other tool. It is built from

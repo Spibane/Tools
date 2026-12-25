@@ -1,6 +1,6 @@
-<h1 align="center">Spibane's Tools for Everything</h1>
+<h1 align="center">Spibane's Tools for Games</h1>
 
-<h2 align="center"><strong>Small, simple tools and projects, live at <a href="https://spibane.com">spibane.com</a></strong></h2>
+<h2 align="center"><strong>Small, simple tools for tabletop and video games, live at <a href="https://spibane.com">spibane.com</a></strong></h2>
 
 <div align="center">
 
@@ -49,11 +49,11 @@ A static site with no build step, framework or server. Each tool is a folder wit
 | Run a session | [Brackets](https://spibane.com/brackets/) | Elimination brackets and round robins |
 | Keep track | [Tasks and Events](https://spibane.com/tasks/) | Checklists that reset, and events that end |
 | Keep track | [Drop Odds](https://spibane.com/odds/) | The chance a drop has dropped by now |
-| Games | [Aniimo](https://spibane.com/games/aniimo/) | Collection boxes and checklists |
-| Games | [Dead by Daylight](https://spibane.com/games/dbd/) | Loadout randomizer |
-| Games | [Final Fantasy XIV](https://spibane.com/games/ffxiv/) | Relic checklists and roulette job picker |
-| Games | [Marvel Rivals](https://spibane.com/games/marvel-rivals/) | Hero randomizer |
-| Games | [The Outlast Trials](https://spibane.com/games/outlast-trials/) | Trial and loadout randomizers |
+| Specific games | [Aniimo](https://spibane.com/games/aniimo/) | Collection boxes and checklists |
+| Specific games | [Dead by Daylight](https://spibane.com/games/dbd/) | Loadout randomizer |
+| Specific games | [Final Fantasy XIV](https://spibane.com/games/ffxiv/) | Relic checklists and roulette job picker |
+| Specific games | [Marvel Rivals](https://spibane.com/games/marvel-rivals/) | Hero randomizer |
+| Specific games | [The Outlast Trials](https://spibane.com/games/outlast-trials/) | Trial and loadout randomizers |
 | Other projects | [PackProphet](https://packprophet.spibane.com/) | Which Pokémon TCG Pocket pack to open next (its own site and repo) |
 
 ## Package Structure
@@ -95,7 +95,20 @@ python3 -m http.server     # then open http://localhost:8000
 
 ## Tests
 
-`node --test tasks/ brackets/ names/ cards/ sheet/ teams/ picker/ score/` checks the Tasks reset times, including the days the clocks change, plays brackets of every size through with random winners, forces strings into names for every race, builds Cards decks, checks Score Sheet totals and places, splits teams of every size and deals roles, reads and filters Game Picker lists, guesses Score Pad icons from names, and checks a tampered Score Pad backup is made safe. There's no other test suite.
+```bash
+node --test tasks/ brackets/ names/ cards/ sheet/ teams/ picker/ score/
+```
+
+- **Tasks:** the reset times, including the days the clocks change
+- **Brackets:** plays brackets of every size through with random winners
+- **Character Names:** forces strings into names for every race
+- **Cards:** builds decks
+- **Score Sheet:** totals and places
+- **Teams and Roles:** splits teams of every size and deals roles
+- **Game Picker:** reads and filters lists of games
+- **Score Pad:** guesses icons from names, and makes a tampered backup safe
+
+There's no other test suite.
 
 ## Updating Data
 
