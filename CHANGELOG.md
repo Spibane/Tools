@@ -4,6 +4,7 @@ The site has no version numbers; changes are grouped by the day they were made.
 
 ### 2026-12-25
 - Added Teams and Roles. Teams splits a list of names at random, by number of teams or players on each, with team names and colors, captains, and swaps. Roles deals secret roles by passing one phone around, and can tell a role who else to know about, like Werewolves knowing each other
+- Added a Game Picker: picks what to play from your own games by players, time, tags and when you last played them. Add games one at a time, paste a list, or load a BoardGameGeek collection file
 - Added a Score Sheet: a grid of players against rounds or categories that adds itself up and shows each player's place, with a setting for games where the lowest total wins. Players have colors, players and rows can be reordered, Undo takes back any change, and full screen keeps the names and totals in view
 - Adding the site to an iPhone or iPad home screen no longer sometimes shows a plain letter instead of the logo
 

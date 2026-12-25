@@ -41,6 +41,7 @@ A static site with no build step, framework or server. Each tool is a folder wit
 | Pick at random | [Cards](https://spibane.com/cards/) | Draws and hands from any deck |
 | Pick at random | [Bingo Cards](https://spibane.com/bingo/) | Bingo cards from your own list |
 | Pick at random | [Teams and Roles](https://spibane.com/teams/) | Random teams, and secret roles |
+| Pick at random | [Game Picker](https://spibane.com/picker/) | What to play, by players and time |
 | Pick at random | [Character Names](https://spibane.com/names/) | Names that fit a game's races and clans (beta) |
 | Run a session | [Turn Tracker](https://spibane.com/turns/) | Turn order with skips, holds and notes |
 | Run a session | [Score Pad](https://spibane.com/score/) | Scores with a turn clock or timer |
@@ -68,6 +69,7 @@ A static site with no build step, framework or server. Each tool is a folder wit
 ├── odds/
 ├── bingo/
 ├── teams/              # deal.js splits the teams and deals the roles
+├── picker/             # games.js reads lists and BoardGameGeek exports, and says which games fit
 ├── dice/
 ├── cards/              # deck.js builds the deck from its settings
 ├── turns/
@@ -93,7 +95,7 @@ python3 -m http.server     # then open http://localhost:8000
 
 ## Tests
 
-`node --test tasks/ brackets/ names/ cards/ sheet/ teams/` checks the Tasks reset times, including the days the clocks change, plays brackets of every size through with random winners, forces strings into names for every race, builds Cards decks, checks Score Sheet totals and places, splits teams of every size and deals roles. There's no other test suite.
+`node --test tasks/ brackets/ names/ cards/ sheet/ teams/ picker/` checks the Tasks reset times, including the days the clocks change, plays brackets of every size through with random winners, forces strings into names for every race, builds Cards decks, checks Score Sheet totals and places, splits teams of every size and deals roles, and reads and filters Game Picker lists. There's no other test suite.
 
 ## Updating Data
 
