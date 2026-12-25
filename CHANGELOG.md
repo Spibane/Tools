@@ -3,6 +3,7 @@
 The site has no version numbers; changes are grouped by the day they were made.
 
 ### 2026-12-25
+- Added a Score Sheet: a grid of players against rounds or categories that adds itself up and shows each player's place, with a setting for games where the lowest total wins. Players have colors, players and rows can be reordered, Undo takes back any change, and full screen keeps the names and totals in view
 - Adding the site to an iPhone or iPad home screen no longer sometimes shows a plain letter instead of the logo
 
 ### 2026-12-24

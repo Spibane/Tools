@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Score Sheet</title>
+<meta name="description" content="Scores by round or category, added up for you.">
+<meta property="og:title" content="Score Sheet">
+<meta property="og:description" content="Scores by round or category, added up for you.">
+<meta property="og:url" content="https://spibane.com/sheet/">
+<meta property="og:site_name" content="Spibane's Tools for Everything">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://spibane.com/shared/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../shared/base.css">
+<script src="../shared/site.js"></script>
+<script src="totals.js"></script>
+<link rel="stylesheet" href="style.css"></head><body><main>
+<a class="back" href="../">Back to All Tools</a>
+<h1>Score Sheet</h1>
+<p class="intro">Scores by round or category, added up for you.</p>
+<section class="panel" id="panel" aria-label="Scores">
+<div class="opts">
+<label class="toggle"><input type="checkbox" id="low"> Lowest total wins</label>
+<div class="tools"><button type="button" id="undo" disabled>Undo</button><button type="button" id="full">Full screen</button></div>
+</div>
+<div class="scroller"><table id="sheet"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+<p class="hint">Type over a round’s name to score by category instead.</p>
+<div class="save-row sheet-buttons">
+<button type="button" id="add-row">Add row</button>
+<button type="button" id="clear">Clear scores</button>
+</div>
+</section>
+<fieldset>
+<legend>Players</legend>
+<ol class="players" id="players"></ol>
+<form class="form-row" id="add" autocomplete="off">
+<label class="field grow">Name <input type="text" id="add-name"></label>
+<button type="submit" id="add-player">Add</button>
+</form>
+</fieldset>
+</main>
+<script>
+// Saved data. players: {id, name, color ('#rrggbb')}, one per column. rows: {id, name, scores: {player id: number}}, where a
+// blank cell has no entry, and an empty name shows as Round 1 and so on, by place. low: whether the lowest total wins.
+let state=Object.assign({players:[],rows:[],low:false},store.load('sheet'));
+// Ids go into the page's markup, so ones that don't look like ours (from a backup someone else made) are replaced
+[...state.players,...state.rows].forEach(x=>{if(!okId(x.id))x.id=uid();});
+const newRow=()=>({id:uid(),name:'',scores:{}});
+if(!state.players.length)state.players=[1,2].map(i=>({id:uid(),name:'Player '+i,color:PALETTE[i-1]}));
+if(!state.rows.length)state.rows=[newRow(),newRow(),newRow()];
+state.players.forEach((p,i)=>{p.color=hexColor(p.color)||PALETTE[i%PALETTE.length];});
+const sheet=$('sheet'),player=id=>state.players.find(p=>p.id===id),row=id=>state.rows.find(r=>r.id===id);
+const playerName=p=>p.name||'Unnamed',rowName=r=>r.name||'Round '+(state.rows.indexOf(r)+1);
+const hue=p=>'--pc:'+p.color+';--pc-ink:'+inkOn(p.color);
+
+// Undo keeps a copy of everything from before each change. Typing makes one copy per visit to a box (typing is the box),
+// so Undo takes back the whole score and not its last digit.
+let undo=[],typing=null;
+const save=()=>{store.save('sheet',state);$('undo').disabled=!undo.length;};
+function remember(){undo.push(JSON.stringify(state));if(undo.length>50)undo.shift();}
+function act(fn){remember();typing=null;fn();save();render();}
+$('undo').addEventListener('click',()=>{if(!undo.length)return;state=JSON.parse(undo.pop());typing=null;save();render();});
+
+// Whatever belongs to a player or row carries data-p (the player), data-r (the row), or both for a score.
+// Buttons also have data-act: color, up, down or del.
+const moves=(attr,i,last)=>'<button type="button" '+attr+' data-act="up"'+(i?'':' disabled')+'>↑</button>'+
+  '<button type="button" '+attr+' data-act="down"'+(i<last?'':' disabled')+'>↓</button>'+
+  '<button type="button" '+attr+' data-act="del">×</button>';
+function render(){
+  const {players,rows}=state;
+  // The scores leave out inputmode, since the iPhone's number keypads have no minus sign
+  sheet.tBodies[0].innerHTML=rows.map((r,i)=>'<tr><th scope="row"><input type="text" data-r="'+r.id+'" value="'+esc(r.name)+'" placeholder="Round '+(i+1)+'" autocomplete="off"></th>'+
+    players.map(p=>'<td><input type="number" step="any" data-r="'+r.id+'" data-p="'+p.id+'" value="'+esc(r.scores[p.id]??'')+'" autocomplete="off"></td>').join('')+
+    '<td class="end">'+moves('data-r="'+r.id+'"',i,rows.length-1)+'</td></tr>').join('');
+  $('players').innerHTML=players.map((p,i)=>'<li style="'+hue(p)+'"><button type="button" class="swatch" data-p="'+p.id+'" data-act="color" title="Change color"></button>'+
+    '<input type="text" class="pl-name" data-p="'+p.id+'" value="'+esc(p.name)+'" autocomplete="off">'+moves('data-p="'+p.id+'"',i,players.length-1)+'</li>').join('');
+  $('low').checked=state.low;
+  renderNames();renderTotals();
+}
+// The column headings, and what screen readers call everything. Runs as names are typed too, leaving the boxes alone so they keep focus.
+function renderNames(){
+  sheet.tHead.innerHTML='<tr><td></td>'+state.players.map(p=>'<th scope="col" class="col"><span style="'+hue(p)+'">'+esc(playerName(p))+'</span></th>').join('')+'<td class="end"></td></tr>';
+  document.querySelectorAll('[data-p],[data-r]').forEach(el=>{
+    const {p,r,act}=el.dataset,name=[p&&playerName(player(p)),r&&rowName(row(r))].filter(Boolean).join(', ');
+    el.setAttribute('aria-label',act==='color'?'Change '+name+'’s color':act==='del'?'Remove '+name:act?'Move '+name+' '+act:el.type==='text'?name+' name':name);
+  });
+}
+function renderTotals(){
+  const all=standings(state.players,state.rows,state.low);
+  const line=(name,cls,f)=>'<tr class="'+cls+'"><th scope="row">'+name+'</th>'+all.map(s=>'<td'+(s.place===1?' class="lead"':'')+'>'+f(s)+'</td>').join('')+'<td class="end"></td></tr>';
+  sheet.tFoot.innerHTML=line('Total','total',s=>s.total)+line('Place','place',s=>s.place??'–');
+}
+
+const main=document.querySelector('main');
+main.addEventListener('input',e=>{
+  const {p,r}=e.target.dataset;if(!p&&!r)return;
+  if(typing!==e.target){remember();typing=e.target;}
+  if(p&&r){
+    if(e.target.value==='')delete row(r).scores[p];else row(r).scores[p]=+e.target.value;
+    renderTotals();
+  }else{(p?player(p):row(r)).name=e.target.value;renderNames();}
+  save();
+});
+main.addEventListener('focusout',()=>{typing=null;});
+main.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const {p,r,act:a}=b.dataset,list=p?state.players:state.rows,x=p?player(p):row(r),i=list.indexOf(x);
+  if(a==='color'){
+    const c=await pickColor(x.color,playerName(x)+'’s color');
+    if(c&&c!==x.color)act(()=>{x.color=c;});
+  }else if(a==='del'){
+    const scored=p?state.rows.some(y=>p in y.scores):Object.keys(x.scores).length;
+    if(scored&&!await ask('Remove '+(p?playerName(x):rowName(x))+'? The scores go too.',{confirm:'Remove'}))return;
+    act(()=>{list.splice(i,1);if(p)state.rows.forEach(y=>delete y.scores[p]);});
+    $(p?'add-player':'add-row').focus();return;
+  }else act(()=>{const j=i+(a==='up'?-1:1);[list[i],list[j]]=[list[j],list[i]];});
+  // Back to the same button, or the other arrow once it's at the top or bottom
+  const again=act=>main.querySelector('['+(p?'data-p="'+p:'data-r="'+r)+'"][data-act="'+act+'"]:not(:disabled)');
+  (again(a)||again(a==='up'?'down':'up')).focus();
+});
+$('low').addEventListener('change',e=>{const on=e.target.checked;act(()=>{state.low=on;});});
+$('add-row').addEventListener('click',()=>act(()=>state.rows.push(newRow())));
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('add-name').value.trim();$('add-name').focus();if(!name)return;
+  act(()=>state.players.push({id:uid(),name,color:freeColor(state.players)}));
+  $('add-name').value='';
+});
+$('clear').addEventListener('click',async()=>{
+  if(!await ask('Clear every score? Players and rows stay.',{confirm:'Clear'}))return;
+  act(()=>state.rows.forEach(r=>{r.scores={};}));
+});
+
+// Full screen: the sheet covers the page, with the names and totals staying put as the rows scroll
+fullScreen($('panel'),$('full'));
+
+render();
+backups({what:'score sheet',keys:['sheet'],file:'score-sheet.json'});
+</script></body></html>

@@ -75,8 +75,6 @@ const byId=id=>state.players.find(p=>p.id===id);
 const nm=p=>p?p.name||'Unnamed':'Removed';
 const num=x=>Math.round(x*100)/100;
 const hue=p=>p?'--pc:'+p.color+';--pc-ink:'+inkOn(p.color):'';
-// The first color nobody has yet, or the least used one
-const freeColor=()=>{const n=PALETTE.map(c=>state.players.filter(p=>p.color===c).length);return PALETTE[n.indexOf(Math.min(...n))];};
 
 // Scores
 function change(p,d,set){
@@ -244,7 +242,7 @@ $('players').addEventListener('click',async e=>{
 $('add').addEventListener('submit',e=>{
   e.preventDefault();
   const name=$('add-name').value.trim();if(!name){$('add-name').focus();return;}
-  state.players.push({id:uid(),name,score:state.start,time:0,color:freeColor()});
+  state.players.push({id:uid(),name,score:state.start,time:0,color:freeColor(state.players)});
   $('add-name').value='';save();render();renderPlayers();
 });
 $('start').addEventListener('change',e=>{state.start=num(+e.target.value||0);e.target.value=state.start;save();});

@@ -1,0 +1,38 @@
+/* Score Sheet. Buttons, panels, text boxes, toggles, the player list and full screen come from shared/base.css.
+   Loaded after shared/base.css. */
+
+.tools{display:flex;gap:6px;margin-left:auto}
+
+/* The sheet scrolls sideways when there are more players than fit, and the row names stay put.
+   The padding leaves room for the focus ring, which the scroller would cut off. On the left it's on the row names
+   instead, as scores would show in the scroller's own padding when they scroll past. */
+.scroller{overflow-x:auto;padding-right:6px;margin:0 -6px 10px}
+table{border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:3px;text-align:center}
+tr>:first-child{padding-left:6px;position:sticky;left:0;z-index:1;width:12em;min-width:7.5em;text-align:left;background:var(--surface)}
+.col{min-width:6em;vertical-align:bottom}
+/* A band of the player's color (--pc), with black or white text (--pc-ink), like the Score Pad's */
+.col span{display:block;max-width:12em;margin:0 auto;padding:4px 8px;background:var(--pc);color:var(--pc-ink);border:var(--rim-2) solid #121212;overflow-wrap:break-word}
+table input{width:100%;font-weight:600}
+td input{text-align:center;font-size:1.1em;-moz-appearance:textfield}
+td input::-webkit-inner-spin-button,td input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.end{width:1%;white-space:nowrap}
+.end button{padding:2px 9px}
+.end button+button{margin-left:4px}
+
+/* Totals and places under the sheet, with the leader's on the gradient */
+tfoot th,tfoot td{padding:4px 9px;background:var(--surface)}
+tfoot tr>:first-child{padding-left:16px}
+tfoot tr:first-child>*{border-top:var(--rim-3) solid var(--rim)}
+.total td{font-size:1.4em;font-weight:700}
+.lead{background:var(--brand);color:#121212;font-weight:700}
+
+/* Full screen: bigger, and it scrolls both ways between the names and the totals */
+.panel.full{padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.panel.full::before{margin-top:env(safe-area-inset-top)}
+.panel.full .scroller{flex:1;min-height:0;overflow:auto;font-size:1.2rem}
+.panel.full thead,.panel.full tfoot{position:sticky;z-index:2}
+.panel.full thead{top:0;background:var(--surface)}
+.panel.full tfoot{bottom:0}
+.panel.full .hint{display:none}
+@media print{.opts,.sheet-buttons,.hint,.saves,.end,fieldset{display:none}.scroller{overflow:visible}}
