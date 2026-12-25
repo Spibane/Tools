@@ -33,7 +33,7 @@
 
 /* Item groups: one per currency, then items you can't buy */
 .group{margin:14px 0 0}
-.group h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0 0 6px;font-size:1rem}
+.group h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0 0 6px;font-size:1rem}
 .spend{font-weight:600;font-size:.9rem;color:var(--muted)}
 .cap{margin:-4px 0 6px;font-size:.85rem;color:var(--muted)}
 .lines{list-style:none;margin:0;padding:0;display:grid;gap:6px}

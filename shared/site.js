@@ -1,4 +1,4 @@
-// Shared page extras: the font and favicon, the light/dark theme, the hex background texture, and the site footer.
+// Shared page extras: the favicon, the light/dark theme, the hex background texture, and the site footer.
 // Edit the footer text and links here. It also defines small helpers every page's own script can use (below).
 // Pages include it in <head>, right after base.css: <script src="(path to)/shared/site.js"></script>
 // Add data-credit-only to the script tag to leave out the home link (used on the hub page).
@@ -94,6 +94,7 @@ function pickColor(value, label) {
   return new Promise(done => {
     const d = document.createElement("dialog");
     d.className = "color-dialog";
+    d.setAttribute("aria-label", label || "Color");
     d.innerHTML = `<form method="dialog">${colorField("color", value, { label })}` +
       `<div class="button-row"><button value="ok" class="primary">Done</button><button value="" formnovalidate>Cancel</button></div></form>`;
     d.addEventListener("close", () => { done(d.returnValue === "ok" ? colorFieldValue(d.querySelector(".color-field")) : null); d.remove(); });
@@ -115,6 +116,7 @@ function ask(question, { confirm = "Delete", cancel = "Cancel", input } = {}) {
   return new Promise(done => {
     const d = document.createElement("dialog");
     d.className = "ask-dialog";
+    d.setAttribute("aria-label", question);
     d.innerHTML = `<form method="dialog"><p class="ask-q"></p>` +
       (input != null ? `<input type="text" class="ask-in" autocomplete="off" spellcheck="false">` : "") +
       `<div class="button-row"><button value="ok" class="primary"></button><button value="" formnovalidate></button></div></form>`;
@@ -294,18 +296,15 @@ function backups({ what, keys, file, renamed = {}, legacy, merge, title, intro, 
 
 (() => {
   const SITE_NAME = "Spibane's Tools for Everything";
-  const FONT = "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap";
 
   const script = document.currentScript;
   const root = SITE_ROOT;
   const CREDIT = `Made by <a href="https://github.com/Spibane"><img src="${root}shared/spibane.svg" alt="" width="22" height="22">Spibane</a> · <a href="https://ko-fi.com/spibane">Ko-fi</a>`;
 
-  // Favicon, home screen icon (iPadOS only takes an SVG from a manifest) and font, added to <head> while it's still loading
+  // Favicon and home screen icon (iPadOS only takes an SVG from a manifest), added to <head> while it's still loading
   document.head.insertAdjacentHTML("beforeend",
     `<link rel="icon" href="${root}shared/logo.svg" type="image/svg+xml">` +
-    `<link rel="manifest" href="${root}shared/site.webmanifest">` +
-    `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
-    `<link rel="stylesheet" href="${FONT}">`);
+    `<link rel="manifest" href="${root}shared/site.webmanifest">`);
 
   // Theme: a saved choice wins, otherwise the page follows the device setting.
   // Runs before the page draws, so a saved dark theme doesn't flash light first.
@@ -430,7 +429,7 @@ function backups({ what, keys, file, renamed = {}, legacy, merge, title, intro, 
     const footer = document.createElement("footer");
     footer.className = "site-footer";
     footer.innerHTML = (script.hasAttribute("data-credit-only") ? "" : home) +
-      `<p class="muted">${CREDIT}</p><button type="button" class="theme-toggle"></button>`;
+      `<p class="muted">${CREDIT} · <a href="${root}policies/">Privacy and terms</a></p><button type="button" class="theme-toggle"></button>`;
     const toggle = footer.querySelector(".theme-toggle");
     const label = () => { toggle.textContent = current() === "dark" ? "Light mode" : "Dark mode"; };
     toggle.addEventListener("click", () => {

@@ -5,6 +5,11 @@ The site has no version numbers; changes are grouped by the day they were made.
 ### 2026-12-24
 - The site has its own logo, a wrench drawn in the style of the Spibane S. It shows on every page, in the browser tab and in link previews. The S now sits beside Spibane in the footer
 - Adding the site to an iPad or iPhone home screen uses the logo as its icon, on iPadOS and iOS 26 or later
+- Added a Policies page, linked from the bottom of every page: privacy, cookies, terms, refunds, and credits for the wikis and sites the game data comes from
+- The site hosts its own font, so visiting no longer contacts Google
+- The privacy note on the main page now mentions Cloudflare, which the site's traffic goes through
+- Screen readers announce what each confirmation and color dialog is for, and the headings in the FFXIV relic steps no longer skip a level
+- Example text in empty boxes is easier to read in dark mode, and so are finished roulettes in the FFXIV Roulette Job Picker
 - The button that goes back to the top no longer covers the light and dark switch at the end of a page
 
 ### 2026-12-23

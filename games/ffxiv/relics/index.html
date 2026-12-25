@@ -111,7 +111,7 @@ function stepHTML(r,s,i){
   const first=r.steps.findIndex(x=>!state.done[stepKey(r,x)])===i;
   const isOpen=k in open?open[k]:first;
   const body=lines.length?groupsFor(lines).map(([cur,ls])=>'<div class="group" data-cur="'+esc(cur)+'">'+
-      '<h4>'+(cur?esc(cur)+'<span class="spend"></span>':lines.some(l=>l.buy)?'Other items':'Items')+'</h4>'+
+      '<h3>'+(cur?esc(cur)+'<span class="spend"></span>':lines.some(l=>l.buy)?'Other items':'Items')+'</h3>'+
       (cur&&CAPS[cur]?'<p class="cap">Holds up to '+num(CAPS[cur])+(CAP_NOTE[cur]||'')+', so buy as you go.</p>':'')+
       '<ul class="lines">'+ls.map(l=>lineHTML(k,l)).join('')+'</ul></div>').join('')
     :'<p class="none">No items needed</p>';
