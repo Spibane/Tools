@@ -28,6 +28,8 @@ const toggleIn = (list, x, on = !list.includes(x)) => list.filter(y => y !== x).
 // Light colors that sit behind black text on both themes, for wheel slices and player colors
 const PALETTE = ["#ff8787", "#74c0fc", "#ffd43b", "#b197fc", "#ffa94d", "#f783ac", "#66d9e8", "#d8b48a"];
 const PALETTE_NAMES = ["Red", "Blue", "Yellow", "Purple", "Orange", "Pink", "Cyan", "Tan"];
+// The first palette color none of these players ({color}) has yet, or the least used one
+const freeColor = players => { const n = PALETTE.map(c => players.filter(p => p.color === c).length); return PALETTE[n.indexOf(Math.min(...n))]; };
 
 // Colors people pick are kept as "#rrggbb". hexColor tidies a typed one ("4FA", "#4fa3ff"), or gives null when it isn't one.
 const hexColor = s => {
@@ -295,7 +297,7 @@ function backups({ what, keys, file, renamed = {}, legacy, merge, title, intro, 
 }
 
 (() => {
-  const SITE_NAME = "Spibane's Tools for Everything";
+  const SITE_NAME = "Spibane's Tools for Games";
 
   const script = document.currentScript;
   const root = SITE_ROOT;
@@ -362,13 +364,13 @@ function backups({ what, keys, file, renamed = {}, legacy, merge, title, intro, 
   // Every tool on the site, in the hub's own groups. The breadcrumb bar's switcher
   // is built from this, so adding a tool means adding it here and in index.html.
   const TOOLS = [
-    ["Pick at random", [["randomizer/", "Randomizer"], ["dice/", "Dice Roller"], ["cards/", "Cards"], ["bingo/", "Bingo Cards"],
-                        ["names/", "Character Names", "Beta"]]],
-    ["Run a session", [["turns/", "Turn Tracker"], ["score/", "Score Pad"], ["brackets/", "Brackets"]]],
+    ["Pick at random", [["randomizer/", "Randomizer"], ["dice/", "Dice Roller"], ["cards/", "Cards"], ["bingo/", "Bingo Cards"], ["teams/", "Teams and Roles"],
+                        ["picker/", "Game Picker"], ["names/", "Character Names", "Beta"]]],
+    ["Run a session", [["turns/", "Turn Tracker"], ["score/", "Score Pad"], ["sheet/", "Score Sheet"], ["brackets/", "Brackets"]]],
     ["Keep track", [["tasks/", "Tasks and Events"], ["odds/", "Drop Odds"]]],
-    ["Games", [["games/aniimo/", "Aniimo"], ["games/dbd/", "Dead by Daylight"],
-               ["games/ffxiv/", "Final Fantasy XIV"], ["games/marvel-rivals/", "Marvel Rivals"],
-               ["games/outlast-trials/", "The Outlast Trials"]]],
+    ["Specific games", [["games/aniimo/", "Aniimo"], ["games/dbd/", "Dead by Daylight"],
+                        ["games/ffxiv/", "Final Fantasy XIV"], ["games/marvel-rivals/", "Marvel Rivals"],
+                        ["games/outlast-trials/", "The Outlast Trials"]]],
   ];
 
   // The breadcrumb bar: where you are, and a way to any other tool. It is built from

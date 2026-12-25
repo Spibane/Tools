@@ -1,0 +1,30 @@
+/* Game Picker. Buttons, panels, fields, pills, result rows and dialogs come from shared/base.css.
+   Loaded after shared/base.css. */
+
+.num{width:5.5em}
+#tags{margin-bottom:12px}
+#status{margin-bottom:10px}
+/* What's known about a game, after its name */
+.g-about{color:var(--muted);font-size:.9rem}
+.result .r-pick{min-width:0;overflow-wrap:anywhere}
+.result b{font-size:1.2rem}
+
+/* Your games. Ones that don't fit get a dashed outline and a grey name, which keeps 4.5:1 contrast where fading wouldn't. */
+.g-section{margin-bottom:26px}
+.g-section .toggle{margin:0}
+.g-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:6px}
+.g-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:var(--rim-2) solid var(--rim);padding:6px 10px}
+.g-list div{min-width:0;overflow-wrap:anywhere}
+.g-list b,.g-list .g-about{display:block}
+.g-list .out{border-style:dashed}
+.g-list .out b{color:var(--muted)}
+.g-list .none{grid-column:1/-1}
+.g-list button{flex:none;padding:2px 10px}
+
+#add>button{margin-bottom:4px}
+#bgg-hint{margin:8px 0 0}
+#added{font-weight:600}
+#added:empty{display:none}
+#edit h2{margin-bottom:12px}
+#edit .delete{margin-left:auto}
+@media print{.rolls,form,fieldset,.saves,.g-list button,.toggle{display:none}}

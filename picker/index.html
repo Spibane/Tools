@@ -1,0 +1,196 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Picker</title>
+<meta name="description" content="Picks what to play from your own games, by players and time.">
+<meta property="og:title" content="Game Picker">
+<meta property="og:description" content="Picks what to play from your own games, by players and time.">
+<meta property="og:url" content="https://spibane.com/picker/">
+<meta property="og:site_name" content="Spibane's Tools for Games">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://spibane.com/shared/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../shared/base.css">
+<script src="../shared/site.js"></script>
+<script src="games.js"></script>
+<link rel="stylesheet" href="style.css"></head><body><main>
+<a class="back" href="../">Back to All Tools</a>
+<h1>Game Picker</h1>
+<p class="intro">Picks what to play from your own games, by players and time.</p>
+<section class="panel rolls" aria-labelledby="pick-h">
+<div class="roll-head"><h2 id="pick-h">What to play</h2><button type="button" class="roll" id="pick">Pick</button></div>
+<div class="form-row">
+<label class="field">Players <input type="number" id="players" class="num" min="1" max="99" inputmode="numeric" placeholder="Any"></label>
+<label class="field">Minutes <input type="number" id="time" class="num" min="1" max="9999" inputmode="numeric" placeholder="Any"></label>
+<label class="field">Last played <select id="recent"><option value="any">Any time</option><option value="7">Over a week ago</option><option value="30">Over a month ago</option><option value="90">Over 3 months ago</option><option value="never">Never</option></select></label>
+<label class="field">Picks <input type="number" id="count" class="num" min="1" max="20" inputmode="numeric"></label>
+</div>
+<div class="pills" id="tags" role="group" aria-label="Tags"></div>
+<p class="muted" id="status" aria-live="polite"></p>
+<ol class="results" id="results" aria-live="polite"></ol>
+</section>
+<section class="g-section" aria-labelledby="games-h">
+<div class="history-head"><h2 id="games-h">Your games</h2><label class="toggle"><input type="checkbox" id="only"> Only ones that fit</label></div>
+<ul class="g-list" id="games"></ul>
+</section>
+<fieldset>
+<legend>Add a game</legend>
+<form id="add" autocomplete="off"></form>
+</fieldset>
+<fieldset>
+<legend>Add many</legend>
+<label class="field"><span class="hint">One per line: name, players, minutes, then any tags. Only the name is needed.</span>
+<textarea id="lines" rows="4" spellcheck="false" placeholder="Catan, 3-4, 90, trading"></textarea></label>
+<div class="save-row"><button type="button" id="add-lines">Add these</button>
+<input type="file" id="bgg" class="vh" accept=".csv,text/csv"><label class="button" for="bgg">BoardGameGeek file</label></div>
+<p class="hint" id="bgg-hint">On BoardGameGeek, open your collection and choose Download. It adds the games you own, without expansions, and the file never leaves your browser.</p>
+</fieldset>
+<p id="added" aria-live="polite"></p>
+</main>
+<dialog id="dialog" aria-labelledby="edit-h"><form id="edit" autocomplete="off"></form></dialog>
+<script>
+// Saved data. games: {id} and what games.js says a game is. players, time (minutes, both null for any), recent, tags and
+// count (how many to pick) are the settings over the picks, and only is whether the list leaves out games that don't fit.
+// result: the picks on show, {id (the game), was (its {played, last} from before Played it was pressed, or null)}.
+let state=Object.assign({games:[],players:4,time:null,recent:'any',tags:[],count:1,only:false,result:[]},store.load('picker'));
+const list=a=>Array.isArray(a)?a:[],whole=(v,lo,hi)=>{v=Math.floor(+v);return v>=lo?Math.min(v,hi):null;};
+const RECENT=['any','7','30','90','never'];
+// A game with everything in order, whether typed, imported or out of a backup. A new id replaces one that doesn't look like
+// ours, since ids go into the page's markup.
+function clean(g){
+  let min=whole(g.min,1,99),max=whole(g.max,1,99);
+  if(min&&max&&min>max)[min,max]=[max,min];
+  return {id:okId(g.id)?g.id:uid(),name:String(g.name??'').trim(),min,max,time:whole(g.time,1,9999),
+    tags:[...new Set(list(g.tags).map(t=>String(t).trim().toLowerCase()).filter(Boolean))],played:whole(g.played,0,99999)||0,last:whole(g.last,1,Infinity)};
+}
+state.games=list(state.games).filter(Boolean).map(clean).filter(g=>g.name);
+state.players=whole(state.players,1,99);state.time=whole(state.time,1,9999);state.count=whole(state.count,1,20)||1;
+state.recent=RECENT.includes(String(state.recent))?String(state.recent):'any';
+state.tags=list(state.tags);state.result=list(state.result).filter(r=>r&&byId(r.id));
+const save=()=>store.save('picker',state);
+function byId(id){return state.games.find(g=>g.id===id);}
+
+const allTags=()=>[...new Set(state.games.flatMap(g=>g.tags))].sort((a,b)=>a.localeCompare(b));
+const suits=g=>fits(g,{...state,recent:+state.recent||state.recent},Date.now());
+const playersText=g=>!g.min&&!g.max?'':g.min===g.max?plural(g.min,'player'):!g.max?g.min+'+ players':(g.min?g.min+'–':'up to ')+g.max+' players';
+const ago=new Intl.RelativeTimeFormat('en',{numeric:'auto'});
+const agoText=ms=>{const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(ms).setHours(0,0,0,0))/DAY+.5);return d<60?ago.format(-d,'day'):ago.format(-Math.round(d/30),'month');};
+const playedText=g=>g.played?'played '+(g.played===1?'once':plural(g.played,'time'))+(g.last?', last '+agoText(g.last):''):'';
+const about=g=>[playersText(g),g.time?g.time+' min':'',g.tags.join(', '),playedText(g)].filter(Boolean).map(esc).join(' · ');
+
+function render(){
+  // A tag goes with the last game that has it
+  const tags=allTags();state.tags=state.tags.filter(t=>tags.includes(t));
+  $('tags').innerHTML=tags.map(t=>'<label class="pill"><input type="checkbox" value="'+esc(t)+'"'+(state.tags.includes(t)?' checked':'')+'>'+esc(t)+'</label>').join('');
+  $('tags').hidden=!tags.length;
+  renderGames();
+}
+function renderGames(){
+  const n=state.games.length,ok=new Set(state.games.filter(suits));
+  $('pick').disabled=!ok.size;
+  $('status').textContent=!n?'Add your games below to pick from them.':ok.size===n?(n===1?'Your game fits.':'All '+n+' games fit.'):ok.size?ok.size+' of '+plural(n,'game')+(ok.size===1?' fits.':' fit.'):'No games fit. Try changing the players, time or tags.';
+  $('results').innerHTML=state.result.map((r,i)=>{
+    const g=byId(r.id);
+    return '<li class="result"><span class="r-pick"><b>'+esc(g.name)+'</b><span class="g-about">'+about(g)+'</span>'+(!ok.has(g)&&!r.was?'<span class="stale">doesn’t fit your settings now</span>':'')+'</span>'+
+      '<span class="r-buttons"><button type="button" class="mark" data-i="'+i+'" aria-pressed="'+!!r.was+'" aria-label="'+esc('Played '+g.name)+'">'+(r.was?'✓ Played':'Played it')+'</button></span></li>';
+  }).join('');
+  const show=state.games.filter(g=>!state.only||ok.has(g)).sort((a,b)=>a.name.localeCompare(b.name));
+  $('games').innerHTML=show.length?show.map(g=>'<li class="'+(ok.has(g)?'':'out')+'"><div><b>'+esc(g.name)+'</b><span class="g-about">'+about(g)+'</span></div>'+
+    '<button type="button" data-id="'+g.id+'" aria-label="'+esc('Edit '+g.name)+'">Edit</button></li>').join(''):'<li class="none muted">'+(n?'None of your games fit.':'No games yet.')+'</li>';
+  $('only').closest('label').hidden=!n;
+}
+
+$('pick').addEventListener('click',()=>{
+  const shown=state.result.map(r=>r.id);
+  state.result=choose(shuffle(state.games.filter(suits).map(g=>g.id)),shown,state.count).map(id=>({id,was:null}));
+  save();renderGames();
+});
+// Played it counts a play now, and pressing it again puts the game back as it was
+$('results').addEventListener('click',e=>{
+  const b=e.target.closest('[data-i]');if(!b)return;
+  const r=state.result[+b.dataset.i],g=byId(r.id);
+  if(r.was){Object.assign(g,r.was);r.was=null;}
+  else{r.was={played:g.played,last:g.last};g.played++;g.last=Date.now();}
+  save();renderGames();$('results').querySelector('[data-i="'+b.dataset.i+'"]').focus();
+});
+for(const [id,hi] of [['players',99],['time',9999]])$(id).addEventListener('input',e=>{state[id]=whole(e.target.value,1,hi);save();renderGames();});
+$('count').addEventListener('change',e=>{state.count=e.target.value=whole(e.target.value,1,20)||1;save();});
+$('recent').addEventListener('change',e=>{state.recent=e.target.value;save();renderGames();});
+$('tags').addEventListener('change',e=>{state.tags=toggleIn(state.tags,e.target.value,e.target.checked);save();renderGames();});
+$('only').addEventListener('change',e=>{state.only=e.target.checked;save();renderGames();});
+
+// The boxes for one game, for adding and editing
+const fields=(g={})=>'<div class="form-row"><label class="field grow">Name <input type="text" name="name" value="'+esc(g.name??'')+'" required></label></div>'+
+  '<div class="form-row"><label class="field">Players from <input type="number" name="min" class="num" min="1" max="99" inputmode="numeric" value="'+(g.min??'')+'"></label>'+
+  '<label class="field">Up to <input type="number" name="max" class="num" min="1" max="99" inputmode="numeric" value="'+(g.max??'')+'"></label>'+
+  '<label class="field">Minutes <input type="number" name="time" class="num" min="1" max="9999" inputmode="numeric" value="'+(g.time??'')+'"></label>'+
+  '<label class="field grow">Tags <input type="text" name="tags" value="'+esc((g.tags||[]).join(', '))+'" placeholder="co-op, light"></label></div>';
+const read=form=>{const d=Object.fromEntries(new FormData(form));return {...d,tags:d.tags.split(',')};};
+// Adds games, leaving out any whose name is already there, and says how it went
+function addGames(games){
+  const have=new Set(state.games.map(g=>g.name.toLowerCase()));let added=0,skipped=0;
+  for(const g of games.map(clean)){
+    if(!g.name)continue;
+    if(have.has(g.name.toLowerCase())){skipped++;continue;}
+    have.add(g.name.toLowerCase());state.games.push(g);added++;
+  }
+  save();render();
+  return (added?'Added '+plural(added,'game')+'.':'No games added.')+(skipped?' Skipped '+skipped+' you already have.':'');
+}
+const said=t=>{$('added').textContent=t;};
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();
+  const g=read(e.target);
+  said(addGames([g]));e.target.reset();e.target.elements.name.focus();
+});
+$('add-lines').addEventListener('click',()=>{
+  const lines=splitLines($('lines').value);if(!lines.length)return $('lines').focus();
+  said(addGames(lines.map(parseLine)));$('lines').value='';
+});
+$('bgg').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const games=fromBGG(await f.text());
+  said(!games?'That file isn’t a BoardGameGeek collection.':games.length?addGames(games):'That collection doesn’t have any games you own.');
+});
+
+let editing=null;
+$('games').addEventListener('click',e=>{
+  const b=e.target.closest('[data-id]');if(!b)return;
+  const g=editing=byId(b.dataset.id);
+  $('edit').innerHTML='<h2 id="edit-h">Edit game</h2>'+fields(g)+'<label class="field">Times played <input type="number" name="played" class="num" min="0" max="99999" inputmode="numeric" value="'+g.played+'"></label>'+
+    '<div class="save-row"><button type="submit" class="primary">Save</button><button type="button" data-f="cancel">Cancel</button><button type="button" data-f="delete" class="delete">Delete</button></div>';
+  $('dialog').showModal();
+});
+$('edit').addEventListener('submit',e=>{
+  e.preventDefault();
+  const g=clean({...editing,...read(e.target)}),name=e.target.elements.name;
+  const bad=!g.name?'Give it a name.':state.games.some(x=>x!==editing&&x.name.toLowerCase()===g.name.toLowerCase())?'You already have a game with that name.':'';
+  if(bad){name.setCustomValidity(bad);name.reportValidity();name.setCustomValidity('');return;}
+  // With no plays there's no last one, and a changed count can't be taken back from the picks
+  if(!g.played)g.last=null;
+  if(g.played!==editing.played)state.result.forEach(r=>{if(r.id===g.id)r.was=null;});
+  Object.assign(editing,g);save();$('dialog').close();render();
+  $('games').querySelector('[data-id="'+g.id+'"]')?.focus();
+});
+$('edit').addEventListener('click',async e=>{
+  const f=e.target.closest('[data-f]')?.dataset.f;if(!f)return;
+  if(f==='delete'){
+    if(!await ask('Delete '+editing.name+'?'))return;
+    state.games=state.games.filter(g=>g!==editing);state.result=state.result.filter(r=>r.id!==editing.id);save();render();
+  }
+  $('dialog').close();
+});
+
+// Importing adds someone's games to yours, as games you haven't played
+function importGames(data){
+  const add=JSON.parse(data.picker);
+  if(!add||!Array.isArray(add.games))throw 0;
+  return addGames(add.games.filter(Boolean).map(g=>({...g,id:null,played:0,last:null})));
+}
+
+$('add').innerHTML=fields()+'<button type="submit">Add</button>';
+$('players').value=state.players??'';$('time').value=state.time??'';$('recent').value=state.recent;$('count').value=state.count;$('only').checked=state.only;
+render();
+backups({what:'games',keys:['picker'],file:'game-picker.json',merge:importGames});
+</script></body></html>

@@ -1,6 +1,6 @@
-<h1 align="center">Spibane's Tools for Everything</h1>
+<h1 align="center">Spibane's Tools for Games</h1>
 
-<h2 align="center"><strong>Small, simple tools and projects, live at <a href="https://spibane.com">spibane.com</a></strong></h2>
+<h2 align="center"><strong>Small, simple tools for tabletop and video games, live at <a href="https://spibane.com">spibane.com</a></strong></h2>
 
 <div align="center">
 
@@ -27,7 +27,7 @@ A static site with no build step, framework or server. Each tool is a folder wit
 ```
 
 - **No accounts or tracking.** Everything a tool saves stays in the browser's `localStorage`.
-- **Shared helpers.** `shared/site.js` has the small pieces tools reuse (`shuffle`, `uid`, `okId`, `slug`, `plural`, `splitLines`, `toggleIn`, `ask`, `copyText`, `lockButton`, `fullScreen`, `PALETTE`, and for colors `colorField`, `pickColor`, `colorVars`, `hexColor`, `inkOn`), and `shared/base.css` styles form fields, dialogs, color choices, result rows, locks and played lists. Check there before writing one into a page.
+- **Shared helpers.** `shared/site.js` has the small pieces tools reuse (`shuffle`, `uid`, `okId`, `slug`, `plural`, `splitLines`, `toggleIn`, `ask`, `copyText`, `lockButton`, `fullScreen`, `PALETTE`, and for colors `freeColor`, `colorField`, `pickColor`, `colorVars`, `hexColor`, `inkOn`), and `shared/base.css` styles form fields, dialogs, color choices, player lists, result rows, locks and played lists. Check there before writing one into a page.
 - **Backups.** `backups()` in `shared/site.js` gives each tool Save, Load and Clear buttons for its own keys, plus Import when the tool passes `merge`. The hub's backup holds every tool's data in one file, and a tool can load its part out of that file.
 - **Settings.** Put a tool's settings fieldsets right under the intro, wrapped in `<details class="settings"><summary><h2>Settings</h2></summary>…</details>`. `shared/site.js` starts it closed and remembers how it was left on each page. Keep main inputs (entries, players, lists) and the toggles beside the roll button outside it.
 - **Game data** lives in plain JS files under each game's `data/` folder.
@@ -40,17 +40,20 @@ A static site with no build step, framework or server. Each tool is a folder wit
 | Pick at random | [Dice Roller](https://spibane.com/dice/) | Dice like 2d6+3, and coin flips |
 | Pick at random | [Cards](https://spibane.com/cards/) | Draws and hands from any deck |
 | Pick at random | [Bingo Cards](https://spibane.com/bingo/) | Bingo cards from your own list |
+| Pick at random | [Teams and Roles](https://spibane.com/teams/) | Random teams, and secret roles |
+| Pick at random | [Game Picker](https://spibane.com/picker/) | What to play, by players and time |
 | Pick at random | [Character Names](https://spibane.com/names/) | Names that fit a game's races and clans (beta) |
 | Run a session | [Turn Tracker](https://spibane.com/turns/) | Turn order with skips, holds and notes |
-| Run a session | [Score Pad](https://spibane.com/score/) | Scores with a turn clock or timer |
+| Run a session | [Score Pad](https://spibane.com/score/) | Scores, counters and a turn clock |
+| Run a session | [Score Sheet](https://spibane.com/sheet/) | Scores by round or category |
 | Run a session | [Brackets](https://spibane.com/brackets/) | Elimination brackets and round robins |
 | Keep track | [Tasks and Events](https://spibane.com/tasks/) | Checklists that reset, and events that end |
 | Keep track | [Drop Odds](https://spibane.com/odds/) | The chance a drop has dropped by now |
-| Games | [Aniimo](https://spibane.com/games/aniimo/) | Collection boxes and checklists |
-| Games | [Dead by Daylight](https://spibane.com/games/dbd/) | Loadout randomizer |
-| Games | [Final Fantasy XIV](https://spibane.com/games/ffxiv/) | Relic checklists and roulette job picker |
-| Games | [Marvel Rivals](https://spibane.com/games/marvel-rivals/) | Hero randomizer |
-| Games | [The Outlast Trials](https://spibane.com/games/outlast-trials/) | Trial and loadout randomizers |
+| Specific games | [Aniimo](https://spibane.com/games/aniimo/) | Collection boxes and checklists |
+| Specific games | [Dead by Daylight](https://spibane.com/games/dbd/) | Loadout randomizer |
+| Specific games | [Final Fantasy XIV](https://spibane.com/games/ffxiv/) | Relic checklists and roulette job picker |
+| Specific games | [Marvel Rivals](https://spibane.com/games/marvel-rivals/) | Hero randomizer |
+| Specific games | [The Outlast Trials](https://spibane.com/games/outlast-trials/) | Trial and loadout randomizers |
 | Other projects | [PackProphet](https://packprophet.spibane.com/) | Which Pokémon TCG Pocket pack to open next (its own site and repo) |
 
 ## Package Structure
@@ -65,10 +68,13 @@ A static site with no build step, framework or server. Each tool is a folder wit
 ├── randomizer/
 ├── odds/
 ├── bingo/
+├── teams/              # deal.js splits the teams and deals the roles
+├── picker/             # games.js reads lists and BoardGameGeek exports, and says which games fit
 ├── dice/
 ├── cards/              # deck.js builds the deck from its settings
 ├── turns/
-├── score/
+├── score/              # state.js checks the saved data, icons.js draws the counters' icons
+├── sheet/              # totals.js adds up the scores and places
 ├── brackets/
 ├── names/              # engine.js (the generator) + data/ (one file per game, plus harvested name lists)
 └── games/
@@ -89,7 +95,20 @@ python3 -m http.server     # then open http://localhost:8000
 
 ## Tests
 
-`node --test tasks/ brackets/ names/ cards/` checks the Tasks reset times, including the days the clocks change, plays brackets of every size through with random winners, forces strings into names for every race, and builds Cards decks. There's no other test suite.
+```bash
+node --test tasks/ brackets/ names/ cards/ sheet/ teams/ picker/ score/
+```
+
+- **Tasks:** the reset times, including the days the clocks change
+- **Brackets:** plays brackets of every size through with random winners
+- **Character Names:** forces strings into names for every race
+- **Cards:** builds decks
+- **Score Sheet:** totals and places
+- **Teams and Roles:** splits teams of every size and deals roles
+- **Game Picker:** reads and filters lists of games
+- **Score Pad:** guesses icons from names, and makes a tampered backup safe
+
+There's no other test suite.
 
 ## Updating Data
 

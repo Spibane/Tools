@@ -375,6 +375,15 @@ h1 .tag { font-size: 0.95rem; margin-left: 10px; vertical-align: 0.35em; }
 /* A section's heading with a button at the other end, like History and Clear */
 .history-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 
+/* A list of players to edit: a color swatch, a name box and buttons. Each row sets --pc, its player's color. */
+.players { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.players:empty { display: none; }
+.players li { display: flex; gap: 4px; min-width: 0; } /* min-width: lets the name box shrink on phones instead of pushing the row off screen */
+.players button { padding: 2px 10px; }
+.pl-name { flex: 1; font-weight: 600; }
+.swatch { width: 36px; background: var(--pc); border-color: #121212; }
+.swatch:hover { background: var(--pc); outline: 2px solid var(--ink); outline-offset: 1px; }
+
 /* A panel in full screen (fullScreen in site.js) covers the page; pages lay out what's inside */
 .panel.full { position: fixed; inset: 0; z-index: 50; margin: 0; border: 0; display: flex; flex-direction: column; }
 .panel:fullscreen { background: var(--surface); }
@@ -454,6 +463,15 @@ body.full-open { overflow: hidden; }
 .site-footer .muted a { display: inline; }
 .site-footer .muted img { width: 22px; height: 22px; margin-right: 6px; vertical-align: middle; }
 .theme-toggle { padding: 3px 12px; }
+/* Too narrow for one row: the site's name and the theme switch share the first, and the credits go under them.
+   The main page's footer has no name, so there the credits wrap beside the switch. */
+@media (max-width: 760px) {
+  .site-footer { column-gap: 8px; }
+  .theme-toggle { padding-inline: 9px; }
+  .site-footer > :first-child { flex: 1 1 0; min-width: 0; }
+  .site-footer .muted { margin: 0; }
+  .site-footer .muted:not(:first-child) { order: 1; flex-basis: 100%; }
+}
 /* To the top (site.js): a square outlined button in the bottom corner, shown once the page is scrolled down.
    Sticky, so at the end of the page it rests above the footer instead of covering the theme switch. */
 .to-top {
