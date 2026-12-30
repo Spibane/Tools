@@ -372,6 +372,15 @@ function backups({ what, keys, file, renamed = {}, legacy, merge, title, intro, 
                         ["games/ffxiv/", "Final Fantasy XIV"], ["games/marvel-rivals/", "Marvel Rivals"],
                         ["games/outlast-trials/", "The Outlast Trials"]]],
   ];
+  // Each game's tools, as on its page. A game with two or more gets a row of them under the
+  // breadcrumb bar on its tool pages, so adding a game tool means adding it here too.
+  const GAME_TOOLS = {
+    "games/aniimo/": [["collection/", "Collection Management"], ["checklist/", "Collection Checklists"]],
+    "games/dbd/": [["loadout/", "Loadout Randomizer"]],
+    "games/ffxiv/": [["relics/", "Relic Step Checklists"], ["roulette/", "Roulette Job Picker"]],
+    "games/marvel-rivals/": [["randomizer/", "Hero Randomizer"]],
+    "games/outlast-trials/": [["randomizer/", "Trial Randomizer"], ["loadout/", "Loadout Randomizer"]],
+  };
 
   // The breadcrumb bar: where you are, and a way to any other tool. It is built from
   // the page's own back links, so ancestors stay right without a per-page list, and it
@@ -424,6 +433,17 @@ function backups({ what, keys, file, renamed = {}, legacy, merge, title, intro, 
 
     (backs[0].closest(".backs") || backs[0]).replaceWith(nav);
     backs.forEach(a => a.remove());
+
+    // On a game's tool page (not the game's own page), its other tools
+    const game = Object.keys(GAME_TOOLS).find(g => path.startsWith(new URL(g, root).pathname));
+    const tools = game && GAME_TOOLS[game];
+    if (tools && tools.length > 1 && path !== new URL(game, root).pathname) {
+      const sub = document.createElement("nav");
+      sub.className = "subnav";
+      sub.setAttribute("aria-label", trail[trail.length - 1].name + " tools");
+      sub.innerHTML = `<ul>${tools.map(([href, name]) => entry([game + href, name])).join("")}</ul>`;
+      nav.after(sub);
+    }
   };
 
   const home = `<a href="${root}"><img src="${root}shared/logo.svg" alt="" width="32" height="32">${SITE_NAME}</a>`;

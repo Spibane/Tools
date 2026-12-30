@@ -116,12 +116,12 @@ a { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 3p
    top-left and bottom-right of every surface. corner-shape turns the radius into a
    bevel; a browser without it keeps today's square corners, which is the old look. */
 @supports (corner-shape: bevel) {
-  :where(button, .button, .back, .pill, .sw span, .meter, .to-top, .result,
+  :where(button, .button, .back, .pill, .subnav li > *, .sw span, .meter, .to-top, .result,
          input[type="text"], input[type="number"], input[type="search"], select, textarea,
          .panel, dialog, .warn, .link-list a, .crumbs, .switcher) {
     corner-shape: bevel;
   }
-  :where(.pill, .sw span, .meter, .result,
+  :where(.pill, .subnav li > *, .sw span, .meter, .result,
          input[type="text"], input[type="number"], input[type="search"], select, textarea) {
     border-radius: var(--cut-s) 0 var(--cut-s) 0;
   }
@@ -199,6 +199,15 @@ button:active, .button:active, .back:active { transform: translate(1px, 1px); }
 .switcher a { color: var(--ink); text-decoration: none; }
 .switcher a:hover, .switcher a:focus-visible { text-decoration: underline; }
 .switcher [aria-current="page"] { color: var(--muted); }
+/* A game's other tools, under the breadcrumb bar on its tool pages (built by site.js) */
+.subnav { margin: -10px 0 18px; }
+.subnav ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.subnav a, .subnav [aria-current="page"] {
+  display: inline-block; padding: 4px 10px; font-weight: 600; font-size: 0.9rem;
+  border: var(--rim-1) solid var(--rim); color: var(--ink); text-decoration: none; background: var(--tile);
+}
+.subnav a:hover, .subnav a:focus-visible { text-decoration: underline; }
+.subnav [aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 code { font-size: 0.92em; background: var(--surface); border: 1.5px solid var(--rim); padding: 0 4px; }
 
 /* Buttons. .button styles a label the same way, like the one for a hidden file picker. */
@@ -493,4 +502,4 @@ body.full-open { overflow: hidden; }
 body.full-open .to-top { display: none; }
 @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
 /* Printing leaves out settings and buttons, keeping just the results */
-@media print { .site-footer, .to-top, .back, .backs, .crumbs, .saves, .settings, fieldset, button.roll, .r-buttons, .rolls .toggle, .rolls .opts, .rolls .parts, .played button { display: none; } }
+@media print { .site-footer, .to-top, .back, .backs, .crumbs, .subnav, .saves, .settings, fieldset, button.roll, .r-buttons, .rolls .toggle, .rolls .opts, .rolls .parts, .played button { display: none; } }

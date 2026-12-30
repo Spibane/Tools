@@ -2,6 +2,9 @@
 
 The site has no version numbers; changes are grouped by the day they were made.
 
+### 2026-12-30
+- On a game's tool pages, a row of that game's other tools sits under the bar at the top, so you can switch between them without going back to the game's page
+
 ### 2026-12-25
 - The site is now called Spibane's Tools for Games. The address is the same, and saved data and backups still work. On the main page, the Games section is now Specific games
 - Added Teams and Roles. Teams splits a list of names at random, by number of teams or players on each, with team names and colors, captains, and swapping two players. Roles deals secret roles by passing one phone around, and can tell a role who else to know about, like Werewolves knowing each other
