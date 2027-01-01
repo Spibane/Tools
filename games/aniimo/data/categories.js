@@ -56,7 +56,6 @@ const CATEGORIES = {
     "Prismana Irisalis",
     "Prismana Malevsera",
     "Prismana Frostwingel",
-    "Starfrost Shining Conchkid",
     "Prismana Tempestra",
   ],
 

@@ -2,6 +2,9 @@
 
 The site has no version numbers; changes are grouped by the day they were made.
 
+### 2027-01-01
+- Aniimo: removed Starfrost Shining Conchkid. There is no such form; the name came from a translation mistake
+
 ### 2026-12-30
 - On a game's tool pages, a row of that game's other tools sits under the bar at the top, so you can switch between them without going back to the game's page
 
